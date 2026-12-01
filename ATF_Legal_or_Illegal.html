@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>ATF: LEGAL OR ILLEGAL? — Armory Terribly Fucked</title>
+<style>
+:root{--bg:#090b0a;--p1:#101412;--p2:#171c19;--p3:#1f2622;--ln:#2c352f;--tx:#d3d9d1;--dim:#808b83;--grn:#8fd05a;--mil:#5d7340;--org:#ff8a1f;--red:#ee3a2e;--yel:#f5c330;--blu:#49b0ff;
+--mono:"JetBrains Mono","IBM Plex Mono","SFMono-Regular",Menlo,Consolas,"Liberation Mono","Courier New",monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%}
+body{background:var(--bg);color:var(--tx);font:14px/1.5 var(--mono);-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;
+background-image:linear-gradient(rgba(255,255,255,.022) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.022) 1px,transparent 1px);background-size:32px 32px}
+a{color:var(--org)}
+button,select{font:inherit;color:inherit;background:var(--p2);border:1px solid var(--ln);border-radius:2px;letter-spacing:.06em}
+button{cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.38;cursor:not-allowed}
+button:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--org);outline-offset:2px}
+[hidden]{display:none!important}
+#app{max-width:1200px;margin:0 auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;padding:0 10px env(safe-area-inset-bottom)}
+/* header */
+header{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:8px 2px;border-bottom:2px solid var(--mil);position:sticky;top:0;z-index:5;background:rgba(9,11,10,.94);backdrop-filter:blur(4px)}
+.brand{font-weight:800;letter-spacing:.14em;font-size:15px;color:#fff;white-space:nowrap}
+.brand b{color:var(--org)}
+.hud{display:flex;gap:6px 16px;flex-wrap:wrap;margin-left:auto;font-size:13px;letter-spacing:.08em;align-items:center}
+.hud span{white-space:nowrap}
+#hMode{color:var(--bg);background:var(--mil);padding:0 6px;font-weight:700}
+#hScore{color:var(--grn);font-weight:700;position:relative}
+#hCombo{color:var(--org);font-weight:700}
+.pop{position:absolute;right:0;top:-2px;color:var(--grn);font-weight:800;animation:pop 1.1s ease-out forwards;pointer-events:none}
+@keyframes pop{0%{opacity:0;transform:translateY(8px)}20%{opacity:1}100%{opacity:0;transform:translateY(-26px)}}
+.hbtn{display:flex;gap:6px}
+.hbtn button{padding:5px 9px;font-size:12px}
+.hbtn button.off{color:var(--dim);text-decoration:line-through}
+.screen{flex:1;padding:12px 0 18px}
+h2,h3{letter-spacing:.14em}
+.lbl{font-size:11px;letter-spacing:.2em;color:var(--dim);margin:10px 0 5px;display:flex;align-items:center;gap:8px}
+.lbl:after{content:"";flex:1;height:1px;background:var(--ln)}
+.panel{background:var(--p1);border:1px solid var(--ln);padding:12px}
+/* start */
+.hero{text-align:center;padding:26px 8px 18px;border:1px solid var(--ln);background:linear-gradient(180deg,#141a16,#0c0f0d);position:relative;overflow:hidden}
+.hero:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(0,0,0,.22) 3px 4px);pointer-events:none}
+.hero .kick{font-size:11px;letter-spacing:.34em;color:var(--mil)}
+.hero h1{font-size:clamp(30px,7.4vw,74px);line-height:1.02;letter-spacing:.05em;color:#fff;margin:8px 0 6px;font-weight:900}
+.hero h1 span{color:var(--org)}
+.hero h1 em{font-style:normal;color:var(--red)}
+.hero .sub{font-size:clamp(13px,2.4vw,18px);letter-spacing:.2em;color:var(--grn)}
+.hero .tag{margin-top:10px;font-size:12px;color:var(--dim);letter-spacing:.12em}
+.hero .tag b{color:var(--tx)}
+.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.modes button{padding:12px 10px;text-align:left;min-height:86px}
+.modes button b{display:block;font-size:17px;letter-spacing:.16em}
+.modes button small{display:block;color:var(--dim);font-size:11.5px;letter-spacing:.02em;margin-top:3px;line-height:1.4}
+.modes button[aria-pressed=true]{border-color:var(--org);background:#2a1c0c;box-shadow:inset 0 0 0 1px var(--org)}
+.modes button[aria-pressed=true] b{color:var(--org)}
+.big{display:block;width:100%;padding:16px;font-size:19px;font-weight:800;letter-spacing:.3em;background:var(--org);color:#120a02;border-color:#ffb066;margin-top:12px}
+.big:hover:not(:disabled){filter:brightness(1.1)}
+.big.alt{background:var(--p3);color:var(--tx);border-color:var(--ln)}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.opts button,.opts label{padding:8px 10px;font-size:12px;border:1px solid var(--ln);background:var(--p2);display:flex;gap:6px;align-items:center}
+.opts button[aria-pressed=true]{border-color:var(--grn);color:var(--grn)}
+.opts select{padding:4px;max-width:100%}
+.cols{display:grid;grid-template-columns:1.3fr 1fr;gap:10px;margin-top:12px}
+.legend dt{font-weight:800;letter-spacing:.14em;margin-top:8px}
+.legend dd{font-size:12.5px;color:#b8c0b8}
+.legend dd i{display:block;font-style:normal;color:var(--dim);font-size:12px}
+.cL{color:var(--grn)}.cR{color:var(--yel)}.cP{color:var(--red)}.cI{color:var(--blu)}
+.note{font-size:11.5px;color:var(--dim);margin-top:10px;line-height:1.55}
+.note b{color:var(--yel)}
+table{border-collapse:collapse;width:100%;font-size:12px}
+th,td{border-bottom:1px solid var(--ln);padding:4px 6px;text-align:left;vertical-align:top}
+th{color:var(--dim);font-weight:400;letter-spacing:.1em;font-size:11px}
+/* game */
+.main{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(250px,1fr);gap:10px}
+.frame{position:relative;background:#050606;border:1px solid var(--ln);aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.frame:before,.frame:after{content:"";position:absolute;width:26px;height:26px;border:2px solid var(--org);pointer-events:none;z-index:2}
+.frame:before{left:6px;top:6px;border-right:0;border-bottom:0}.frame:after{right:6px;bottom:6px;border-left:0;border-top:0}
+.frame img{max-width:100%;max-height:100%;object-fit:contain;background:#d5d9d2;display:block}
+.frame .ph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--dim);letter-spacing:.2em;font-size:12px;text-align:center;padding:16px}
+.frame .ph svg{width:min(60%,300px);opacity:.5}
+.frame .ph b{color:var(--org)}
+.tagid{position:absolute;left:10px;bottom:8px;font-size:11px;letter-spacing:.16em;color:#fff;background:rgba(0,0,0,.72);padding:2px 7px;z-index:2}
+.plate{position:absolute;right:0;top:0;left:0;background:rgba(0,0,0,.8);color:#fff;font-weight:800;letter-spacing:.08em;padding:6px 40px 6px 12px;font-size:14px;z-index:2;border-bottom:2px solid var(--org)}
+.credit{font-size:10.5px;color:var(--dim);margin-top:4px;line-height:1.4;word-break:break-word}
+.case h3{font-size:12px;color:var(--org)}
+.case h3 small{display:block;font-size:9.5px;color:var(--dim);letter-spacing:.08em;font-weight:400;margin:2px 0 6px}
+.case dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px 10px}
+.case dt{font-size:9.5px;letter-spacing:.16em;color:var(--dim)}
+.case dd{font-size:12.5px;color:#eef2ea;word-break:break-word}
+.case dd.unk{color:var(--blu)}
+.cats{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
+.cats button{min-height:58px;padding:6px 3px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-weight:800;font-size:13.5px}
+.cats button small{font-weight:400;font-size:9.5px;color:var(--dim);letter-spacing:0;line-height:1.2;text-align:center}
+.cats button[aria-pressed=true]{background:#28331c;border-color:var(--grn);color:var(--grn);box-shadow:inset 0 0 0 1px var(--grn)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stats button{min-height:66px;font-size:clamp(14px,3.6vw,21px);font-weight:900;letter-spacing:.14em;border-width:2px}
+.stats button small{display:block;font-size:10px;font-weight:400;letter-spacing:.04em;opacity:.8}
+.sL{border-color:#3d6a22;color:var(--grn)}.sR{border-color:#7a5f10;color:var(--yel)}.sP{border-color:#7c221b;color:var(--red)}
+.sL[aria-pressed=true]{background:var(--grn);color:#0b1405;border-color:#c7ff96}.sR[aria-pressed=true]{background:var(--yel);color:#171102;border-color:#ffe896}.sP[aria-pressed=true]{background:var(--red);color:#fff;border-color:#ff9b93}
+.stats .sI{grid-column:1/-1;min-height:44px;font-size:13px;border-color:#1f4f77;color:var(--blu);letter-spacing:.12em}
+.sI[aria-pressed=true]{background:var(--blu);color:#03131f;border-color:#b3deff}
+.keys{font-size:10.5px;color:var(--dim);text-align:center;margin-top:6px}
+/* reveal */
+.banner{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;padding:10px 12px;border:2px solid;font-weight:900;letter-spacing:.14em;font-size:18px;margin-top:10px}
+.banner.ok{border-color:var(--grn);color:var(--grn);background:#12200a}.banner.ng{border-color:var(--red);color:var(--red);background:#210c0a}
+.banner small{font-size:12px;font-weight:400;letter-spacing:.04em;color:var(--tx)}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.cmp div{background:var(--p2);border:1px solid var(--ln);padding:8px 10px;font-size:13px}
+.cmp small{display:block;font-size:10px;letter-spacing:.18em;color:var(--dim)}
+.chip{display:inline-block;padding:1px 8px;font-weight:900;letter-spacing:.12em;border:1px solid}
+.chip.LEGAL{color:var(--grn)}.chip.RESTRICTED{color:var(--yel)}.chip.PROHIBITED{color:var(--red)}.chip.INSUFFICIENT{color:var(--blu)}
+.rec{margin-top:8px}
+.rec th{width:34%;white-space:nowrap}
+.rec td{color:#eef2ea}
+.box{margin-top:8px;padding:10px 12px;border-left:3px solid var(--org);background:var(--p2);font-size:13px;line-height:1.7}
+.box h4{font-size:11px;letter-spacing:.2em;color:var(--org);margin-bottom:3px}
+.box.R{border-color:var(--yel)}.box.R h4{color:var(--yel)}.box.P{border-color:var(--red)}.box.P h4{color:var(--red)}.box.I{border-color:var(--blu)}.box.I h4{color:var(--blu)}
+.box ul,.box ol{padding-left:1.3em}
+.box li{margin:2px 0}
+details{margin-top:8px;border:1px solid var(--ln);background:var(--p1)}
+summary{cursor:pointer;padding:8px 12px;font-size:11px;letter-spacing:.2em;color:var(--dim)}
+details>div{padding:0 12px 10px;font-size:12.5px}
+details ol{padding-left:1.4em}details li{margin:3px 0}
+.refs li{font-size:11.5px;word-break:break-word}
+.refs small{color:var(--dim)}
+/* end */
+.score{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
+.score div{background:var(--p1);border:1px solid var(--ln);padding:12px 8px;text-align:center}
+.score b{display:block;font-size:clamp(20px,5vw,36px);color:#fff}
+.score small{font-size:10px;letter-spacing:.18em;color:var(--dim)}
+.rank{text-align:center;font-size:clamp(16px,3.6vw,26px);font-weight:900;letter-spacing:.14em;color:var(--org);padding:10px;border:1px dashed var(--mil)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ok{color:var(--grn)}.ng{color:var(--red)}
+.scroll{overflow-x:auto}
+/* modal */
+.modal{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.8);display:flex;align-items:flex-start;justify-content:center;padding:14px;overflow:auto}
+.modal>div{background:var(--p1);border:1px solid var(--mil);max-width:900px;width:100%;padding:14px}
+.modal h3{color:var(--org);margin-bottom:8px;font-size:14px}
+/* FX overlay */
+#fx{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;overflow:hidden;text-align:center;--c:#fff}
+.fx-bg{position:absolute;inset:0;background:#000;opacity:.86;transition:opacity .2s}
+#fx.black .fx-bg{opacity:1}
+.fx-tint,.fx-l,.fx-r{position:absolute;opacity:0;pointer-events:none}
+.fx-tint{inset:0;background:var(--c)}
+.fx-l,.fx-r{top:0;bottom:0;width:60%}
+.fx-l{left:0;background:radial-gradient(ellipse at left center,rgba(255,25,25,.95),transparent 72%)}
+.fx-r{right:0;background:radial-gradient(ellipse at right center,rgba(45,95,255,.98),transparent 72%)}
+.fx-scan{position:absolute;left:0;right:0;top:-14vh;height:14vh;opacity:0;background:linear-gradient(transparent,var(--c));box-shadow:0 2px 0 #fff}
+.fx-bar{position:absolute;top:0;left:0;right:0;background:var(--red);color:#fff;font-weight:800;letter-spacing:.22em;padding:9px 0;white-space:nowrap;overflow:hidden;transform:translateY(-110%);transition:transform .25s;font-size:13px;z-index:3}
+.fx-bar span{display:inline-block;animation:mq 9s linear infinite}
+@keyframes mq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.fx-top{position:absolute;top:48px;left:0;right:0;font-size:13px;letter-spacing:.24em;color:#fff;z-index:3;font-weight:700}
+.fx-mid{position:relative;z-index:2;width:min(94vw,980px);display:flex;flex-direction:column;align-items:center;gap:2vh;padding:0 6px}
+.stamp{font-weight:900;font-size:clamp(44px,15vw,170px);line-height:1;letter-spacing:.04em;padding:.1em .28em;border:.085em solid var(--c);color:var(--c);border-radius:.07em;transform:rotate(-8deg);opacity:0;text-shadow:0 0 22px var(--c);background:rgba(0,0,0,.42);white-space:nowrap;margin:.1em 0 .32em;box-shadow:0 0 0 .03em var(--c) inset,0 0 40px rgba(0,0,0,.6)}
+.stamp.sm{font-size:clamp(26px,8.6vw,100px);white-space:normal;line-height:1.05}
+.stamp.in{animation:stampIn .42s cubic-bezier(.2,1.5,.4,1) forwards}
+@keyframes stampIn{0%{opacity:0;transform:scale(4.6) rotate(-30deg)}55%{opacity:1;transform:scale(.9) rotate(-6deg)}78%{transform:scale(1.07) rotate(-9deg)}100%{opacity:1;transform:scale(1) rotate(-8deg)}}
+.lines{min-height:1em;display:flex;flex-direction:column;gap:.5vh;align-items:center}
+.lines p{font-size:clamp(13px,3.1vw,26px);font-weight:800;letter-spacing:.16em;color:#fff;animation:lineIn .28s ease-out both}
+.lines p.c{color:var(--c)}.lines p.s{font-size:clamp(11px,2.2vw,16px);font-weight:400;letter-spacing:.06em;color:#dfe6ee}
+.lines p.w:before,.lines p.w:after{content:" ⚠ ";color:var(--c)}
+@keyframes lineIn{from{opacity:0;transform:translateY(8px);letter-spacing:.5em}to{opacity:1}}
+.atf{font-size:clamp(90px,34vw,360px);font-weight:900;line-height:.9;color:#fff;letter-spacing:.06em;text-shadow:-.03em 0 0 #ff2020,.03em 0 0 #2f6bff,0 0 60px rgba(255,255,255,.5);animation:atfIn .5s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes atfIn{from{opacity:0;transform:scale(.15)}to{opacity:1;transform:scale(1)}}
+.knock{font-size:clamp(20px,6vw,54px);text-wrap:balance;font-weight:900;color:#fff;background:var(--red);padding:.15em .5em;letter-spacing:.06em;animation:stampIn .4s cubic-bezier(.2,1.5,.4,1) forwards;transform:rotate(-3deg)}
+.fx-foot{position:absolute;bottom:10px;left:10px;right:120px;font-size:10px;letter-spacing:.14em;color:rgba(255,255,255,.62);text-align:left;z-index:3}
+#fxSkip{position:absolute;right:10px;bottom:10px;z-index:4;padding:10px 14px;background:rgba(0,0,0,.6);border-color:#fff;color:#fff;font-size:12px}
+#fx.t-legal{--c:#7dff62}#fx.t-restricted{--c:#ffb21f}#fx.t-prohibited,#fx.t-wrong{--c:#ff2d2d}#fx.t-insuff{--c:#49b6ff}
+#fx.flash .fx-tint{animation:fl .26s steps(2,jump-none) infinite}
+@keyframes fl{0%{opacity:.52}100%{opacity:.04}}
+#fx.pulse .fx-tint{animation:pu .34s steps(2,jump-none) infinite}
+@keyframes pu{0%{opacity:.36}100%{opacity:.05}}
+#fx.glow .fx-tint{opacity:.12}
+#fx.scan .fx-scan{opacity:.85;animation:sc 1.1s linear infinite}
+@keyframes sc{from{transform:translateY(0)}to{transform:translateY(130vh)}}
+#fx.police .fx-l{animation:pl .44s steps(1) infinite}#fx.police .fx-r{animation:pr .44s steps(1) infinite}
+@keyframes pl{0%{opacity:1}50%{opacity:0}}@keyframes pr{0%{opacity:0}50%{opacity:1}}
+#fx.bar .fx-bar{transform:none}
+.shake{animation:shake .46s linear}
+@keyframes shake{0%,100%{transform:none}10%{transform:translate(-11px,7px) rotate(-.6deg)}25%{transform:translate(10px,-8px) rotate(.6deg)}40%{transform:translate(-8px,-5px)}55%{transform:translate(7px,6px) rotate(-.3deg)}70%{transform:translate(-5px,3px)}85%{transform:translate(3px,-2px)}}
+/* reduced flashing */
+body.rf #fx.flash .fx-tint,body.rf #fx.pulse .fx-tint{animation:none;opacity:.2}
+body.rf #fx.police .fx-l,body.rf #fx.police .fx-r{animation:none;opacity:.5}
+body.rf #fx.scan .fx-scan{animation-duration:2.4s}
+body.rf .shake{animation:none}
+body.rf .stamp.in,body.rf .knock{animation:soft .35s ease-out forwards}
+body.rf .atf{animation:soft2 .4s ease-out both}
+@keyframes soft{from{opacity:0}to{opacity:1}}@keyframes soft2{from{opacity:0}to{opacity:1}}
+footer{font-size:10.5px;color:var(--dim);padding:10px 0 14px;border-top:1px solid var(--ln);line-height:1.6}
+@media (max-width:780px){
+ body{font-size:13px}
+ .brand{font-size:13px}
+ .hud{font-size:11.5px;gap:4px 10px;margin-left:0;width:100%;order:3;justify-content:space-between}
+ .hbtn{margin-left:auto}
+ .main{grid-template-columns:1fr}
+ .frame{aspect-ratio:16/10}
+ .case dl{grid-template-columns:1fr 1fr}
+ .cats{grid-template-columns:repeat(4,1fr)}
+ .cats button{min-height:52px}
+ .modes,.cols,.two{grid-template-columns:1fr}
+ .modes button{min-height:0}
+ .score{grid-template-columns:1fr 1fr}
+ .cmp{grid-template-columns:1fr}
+ .rec th{width:38%;white-space:normal}
+ .keys{display:none}
+}
+@media (prefers-reduced-motion:reduce){.fx-bar span{animation:none}}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+  <div class="brand">ATF: <b>LEGAL</b> OR <b>ILLEGAL?</b></div>
+  <div class="hud" id="hud" hidden><span id="hMode">NORMAL</span><span id="hQ">QUESTION 01 / 10</span><span id="hCombo"></span><span id="hScore">SCORE: 0000</span></div>
+  <div class="hbtn"><button id="bSound" aria-label="Toggle sound">♪ ON</button><button id="bQuit" hidden>QUIT</button></div>
+</header>
+
+<section class="screen" id="sStart">
+  <div class="hero">
+    <div class="kick">UNOFFICIAL FIREARMS CLASSIFICATION TERMINAL // PARODY</div>
+    <h1>ATF: <span>LEGAL</span><br>OR <em>ILLEGAL?</em></h1>
+    <div class="sub">Can you identify what's legal?</div>
+    <div class="tag"><b>A.T.F.</b> = <b>A</b>rmory <b>T</b>erribly <b>F</b>ucked — a US federal firearms-law quiz</div>
+  </div>
+  <div class="lbl">SELECT MODE</div>
+  <div class="modes" id="modes">
+    <button data-m="NORMAL"><b>NORMAL</b><small>10 questions. Balanced mix of LEGAL / RESTRICTED / PROHIBITED / INSUFFICIENT.</small></button>
+    <button data-m="ENDLESS"><b>ENDLESS</b><small>Keeps going while you answer correctly. One mistake ends the run.</small></button>
+    <button data-m="TRAINING"><b>TRAINING</b><small>Whole database, no game over. Full decision trace shown after every answer.</small></button>
+  </div>
+  <button class="big" id="bStart">START GAME</button>
+  <div class="opts">
+    <button id="oSound" aria-pressed="true">SOUND</button>
+    <button id="oRf" aria-pressed="false">REDUCE FLASHING</button>
+    <button id="oSkip" aria-pressed="false">SKIP ANIMATIONS</button>
+    <label>RULESET <select id="oRules"></select></label>
+    <button id="bCredits">CREDITS &amp; LEGAL SOURCES</button>
+  </div>
+  <div class="cols">
+    <div class="panel legend">
+      <h3 style="font-size:12px;color:var(--org)">HOW TO PLAY</h3>
+      <p style="font-size:12.5px;margin-top:4px">Study the photo <b>and the CASE FILE</b> (barrel length, fire control, records…). <b>STEP 1</b>: classify the weapon itself. <b>STEP 2</b>: federal status of the whole configuration, attachments included, for a private citizen. Both must match. +100 per correct answer, combo bonus +20 per streak step (max +100).</p>
+      <dl>
+        <dt class="cL">LEGAL</dt><dd>Ordinary GCA (Title I) firearm, or not an NFA item at all.<i>通常の銃器（GCA）。NFAの対象外。</i></dd>
+        <dt class="cR">RESTRICTED</dt><dd>NFA-defined item: SBR, SBS, AOW, silencer, destructive device, or a machine gun lawfully registered before May 19, 1986.<i>NFA対象。違法ではないが特別な連邦規制の枠内でのみ適法（下記RULESET参照）。</i></dd>
+        <dt class="cP">PROHIBITED</dt><dd>A private citizen cannot lawfully possess it: post-May-19-1986 or unregistered machine gun, unregistered destructive device.<i>民間人は適法に所持できない。</i></dd>
+        <dt class="cI">INSUFFICIENT INFORMATION</dt><dd>A deciding fact is missing from both photo and case file. If the category itself cannot be determined, any category is accepted.<i>写真とデータだけでは決め手となる事実が不足。</i></dd>
+      </dl>
+      <p class="note" id="ruleNote"></p>
+    </div>
+    <div class="panel">
+      <h3 style="font-size:12px;color:var(--org)">RECORDS</h3>
+      <div id="records" class="scroll" style="margin-top:6px"></div>
+      <p class="note"><b>⚠ FLASHING LIGHTS:</b> verdict animations contain rapid flashing and screen shake. Turn on REDUCE FLASHING if you are photosensitive.</p>
+    </div>
+  </div>
+</section>
+
+<section class="screen" id="sGame" hidden>
+  <div class="main">
+    <div>
+      <div class="frame"><img id="gImg" alt="Firearm to classify" referrerpolicy="no-referrer">
+        <div class="ph" id="gPh"></div><div class="tagid" id="gTag"></div><div class="plate" id="gPlate" hidden></div></div>
+      <div class="credit" id="gCredit"></div>
+    </div>
+    <aside class="panel case"><h3>CASE FILE<small>SCENARIO DATA FOR THIS QUESTION — MEASUREMENTS &amp; RECORDS ARE NOT DERIVED FROM THE PHOTO</small></h3><dl id="gCase"></dl></aside>
+  </div>
+  <div id="gControls">
+    <div class="lbl">STEP 1 — SELECT CATEGORY</div><div class="cats" id="gCats"></div>
+    <div class="lbl">STEP 2 — LEGAL STATUS</div><div class="stats" id="gStats"></div>
+    <button class="big" id="bAnswer" disabled>ANSWER</button>
+    <div class="keys">KEYS: 1–8 category · L / R / P / I status · ENTER answer</div>
+  </div>
+  <div id="gReveal" hidden></div>
+</section>
+
+<section class="screen" id="sEnd" hidden></section>
+<footer id="foot"></footer>
+</div>
+
+<div id="fx" hidden role="alert" aria-live="assertive">
+  <div class="fx-bg"></div><div class="fx-tint"></div><div class="fx-l"></div><div class="fx-r"></div><div class="fx-scan"></div>
+  <div class="fx-bar"><span id="fxBar"></span></div>
+  <div class="fx-top" id="fxTop"></div>
+  <div class="fx-mid" id="fxMid"></div>
+  <div class="fx-foot">PARODY ANIMATION — NOT AN OFFICIAL ATF / U.S. GOVERNMENT SYSTEM. NOBODY IS BEING NOTIFIED.</div>
+  <button id="fxSkip">SKIP ▸▸</button>
+</div>
+<div class="modal" id="modal" hidden><div><div id="modalBody"></div><button class="big alt" id="bClose" style="font-size:14px;padding:10px">CLOSE</button></div></div>
+<script>
+'use strict';
+/* =====================================================================
+   ATF: LEGAL OR ILLEGAL?  —  unofficial parody quiz (US federal law only)
+   STRUCTURE (edit top-down):
+     1. SOUND_FILES / IMAGE_OVERRIDES  … optional external assets
+     2. RULESETS + CITES               … the law (thresholds, enforcement switches, sources + verification dates)
+     3. classify(facts, ruleset)       … decision logic. Knows nothing about individual questions.
+     4. IMAGES + QUESTIONS             … data only. Correct answers are DERIVED by classify(); `x` is just a self-test.
+   To follow a change in the law: edit RULESETS / classify(). To add a gun: add one IMAGES entry + one QUESTIONS entry.
+   ===================================================================== */
+
+/* 1. OPTIONAL ASSETS ------------------------------------------------- */
+// Put a relative path or URL to use your own sound; empty string = built-in synthesizer. Missing/broken files fall back silently.
+const SOUND_FILES={ui:'',select:'',stamp:'',scan:'',ok:'',wrong:'',alarm:'',siren:'',knock:''};
+// Manual image registration: { questionId: 'https://…/my-image.jpg' or 'images/local.jpg' }. Tried before the built-in URLs.
+const IMAGE_OVERRIDES={};
+
+/* 2. LAW ------------------------------------------------------------- */
+const VERIFIED='2026-12-01';
+const RULESETS={
+  current:{id:'2026-10-09',label:'CURRENT LAW (verified '+VERIFIED+')',rifleBbl:16,sgBbl:18,minOal:26,ddBore:0.5,mgYear:1986,mgCutoff:'May 19, 1986',
+    zeroTaxEnforced:false,braceRule:false,
+    note:'<b>RULESET 2026-10-09 · verified '+VERIFIED+'.</b> NFA making/transfer tax is $0 for SBR / SBS / AOW / silencers since Jan 1, 2026 (Pub. L. 119-21). After <i>Silencer Shop Found. v. ATF</i> (N.D. Tex., Aug 5, 2026) ATF stopped enforcing NFA approval and registration for those four item types nationwide on Oct 9, 2026. That is an enforcement policy, not a repeal: the statute, GCA rules (Form 4473 / NICS), Form 20 for interstate transport of SBR/SBS and state laws remain, and enforcement may resume. Machine guns and destructive devices are still fully regulated ($200 tax, registration). In this ruleset those four item types stay <span class="cR">RESTRICTED</span> whether registered or not.<br>2026年10月9日以降、ATFはSBR・SBS・AOW・サプレッサーについてNFAの承認・登録要件を執行していません（法律の廃止ではなく執行方針）。機関銃とDDは従来どおり全面規制です。'},
+  classic:{id:'pre-2026-10-09',label:'HISTORICAL — full NFA enforcement (before Oct 9, 2026)',rifleBbl:16,sgBbl:18,minOal:26,ddBore:0.5,mgYear:1986,mgCutoff:'May 19, 1986',
+    zeroTaxEnforced:true,braceRule:false,
+    note:'<b>HISTORICAL RULESET — NOT CURRENT LAW.</b> Full NFA enforcement as it stood before Oct 9, 2026: an SBR / SBS / AOW / silencer documented as unregistered counts as <span class="cP">PROHIBITED</span> (26 U.S.C. § 5861(d)).<br>2026年10月8日以前の運用を再現した履歴用ルールセットです（現行法ではありません）。'}
+};
+// id:{t:title,u:url,v:date the page was opened and checked,p:true = only partially confirmed}
+const CITES={
+  usc5845:{t:'26 U.S.C. § 5845 — NFA definitions (firearm, machinegun, rifle, shotgun, any other weapon, destructive device)',u:'https://www.law.cornell.edu/uscode/text/26/5845',v:VERIFIED},
+  usc5811:{t:'26 U.S.C. § 5811 — transfer tax: $200 for machineguns and destructive devices, $0 for all other NFA firearms (Pub. L. 119-21 § 70436)',u:'https://www.law.cornell.edu/uscode/text/26/5811',v:VERIFIED},
+  usc5861:{t:'26 U.S.C. § 5861 — prohibited acts; (d) possession of an unregistered NFA firearm',u:'https://www.law.cornell.edu/uscode/text/26/5861',v:VERIFIED},
+  usc922:{t:'18 U.S.C. § 922 — (o) machinegun ban except those lawfully possessed before May 19, 1986; (a)(4), (b)(4) transport and sale of SBR / SBS / MG / DD',u:'https://www.law.cornell.edu/uscode/text/18/922',v:VERIFIED},
+  usc921:{t:'18 U.S.C. § 921(a) — GCA definitions (firearm, rifle, shotgun, short-barreled rifle/shotgun, silencer, handgun)',u:'https://www.govinfo.gov/content/pkg/USCODE-2023-title18/html/USCODE-2023-title18-partI-chap44-sec921.htm',v:VERIFIED},
+  atf2026:{t:'ATF — Update to NFA Transfer Guidance / FAQ (page last updated Nov 16, 2026)',u:'https://www.atf.gov/firearms/update-to-nfa-transfer-guidance',v:VERIFIED},
+  atfOL:{t:'ATF Open Letter, Oct 9, 2026 — NFA making and transfer requirements for $0-tax items; cites Silencer Shop Found. v. ATF, No. 6:25-CV-056-H (N.D. Tex. Aug 5, 2026)',u:'https://www.atf.gov/media/30961/download',v:VERIFIED},
+  cargill:{t:'Garland v. Cargill, 602 U.S. 406 (June 14, 2024) — a semiautomatic rifle with a bump stock is not a machinegun',u:'https://www.supremecourt.gov/opinions/23pdf/22-976_e29g.pdf',v:VERIFIED},
+  atfRepeal:{t:'ATF — "Repeal" page: final rule removing the bump-stock sentences from the machine gun definition; proposed rescission of the 2023 stabilizing-brace rule (last updated Nov 16, 2026)',u:'https://www.atf.gov/rules-and-regulations/atf-launches-new-era-reform/repeal',v:VERIFIED},
+  vfg2006:{t:'ATF Open Letter, May 4, 2006 — Adding a Vertical Fore Grip to a Handgun (any other weapon)',u:'https://www.atf.gov/media/19486/download',v:VERIFIED},
+  rul94_2:{t:'ATF Rul. 94-2 — Striker-12 / Streetsweeper is a destructive device (status: active)',u:'https://www.atf.gov/media/24231/download',v:VERIFIED},
+  rul95_3:{t:'ATF Rul. 95-3 — 37/38 mm gas/flare guns possessed with anti-personnel ammunition are destructive devices (status: active)',u:'https://www.atf.gov/media/24191/download',v:VERIFIED},
+  rul2011_4:{t:'ATF Rul. 2011-4 — Pistols configured from rifles; rifles configured from pistols',u:'https://www.atf.gov/media/19056/download',v:VERIFIED,p:'title and URL confirmed on the ATF rulings index; PDF body not opened'},
+  crlist:{t:'ATF Firearms Curios or Relics List — Section III: weapons removed from the NFA as collector\'s items',u:'https://www.atf.gov/media/19846/download',v:VERIFIED,p:'Section III heading confirmed on atf.gov; entry wording cross-checked against a republished copy'},
+  nfahb:{t:'ATF National Firearms Act Handbook — overall length measured "with stock extended"',u:'https://www.atf.gov/media/25161/download',v:VERIFIED,p:'PDF not machine-readable today; wording confirmed from a search-result excerpt only'}
+};
+
+/* 3. DECISION LOGIC --------------------------------------------------
+   facts (null = explicitly unknown, undefined = not applicable):
+   d     'handgun' | 'shoulder' | 'pgo' (pistol-grip-only long-gun receiver) | 'launcher' | 'parts' (conversion devices)
+   stk   'none' | 'fixed' | 'fold' | 'adj' | 'det' | 'brace'          bore 'r' rifled | 's' smooth      bd bore diameter (in)
+   bl    barrel length (in)      oal overall length, stock extended (in)
+   fire  'manual' | 'semi' | 'auto' (more than one shot per function of the trigger, incl. burst) | null
+   hist  undefined = built this way | 'cut-rifle' | 'cut-shotgun' | null = unknown
+   vfg, sup (silencer), bump (bump stock), ns (shotgun ruled non-sporting), cr (on C&R List Sec. III)
+   lch   {mm:40|37|null, ap:true|false}  launcher bore / anti-personnel ammunition on hand
+   made  year | null      nfrtr 'reg' | 'none' | null
+   returns {cat, cls, status, trace:[[text,citeId]], missing:[jp], conds:[jp], nfa:[names], refs:[citeIds]}          */
+const CATS=[['RIFLE','Rifle','rifled long gun · bbl ≥ 16 in'],['SBR','SBR','short-barreled rifle'],['PISTOL','Pistol','handgun incl. revolver'],['AOW','AOW','any other weapon'],['SHOTGUN','Shotgun','smooth-bore · bbl ≥ 18 in'],['SBS','SBS','short-barreled shotgun'],['MG','Machine Gun','>1 shot per trigger function'],['OTHER','Other','DD · launcher · non-NFA "firearm"']];
+const CATNAME=Object.fromEntries(CATS.map(c=>[c[0],c[1]]));
+const STATUS=['LEGAL','RESTRICTED','PROHIBITED'];
+const NFA_NAME={MG:'Machinegun — § 5845(b)',DD:'Destructive device — § 5845(f)',SBR:'Short-barreled rifle — § 5845(a)(3)/(4)',SBS:'Short-barreled shotgun — § 5845(a)(1)/(2)',AOW:'Any other weapon — § 5845(e)',SIL:'Silencer — § 5845(a)(7)'};
+const COND={
+  cov:'【$0課税のNFA品目（SBR／SBS／AOW／サプレッサー）】条文上は今もNFAの「firearm」（26 U.S.C. § 5845）。ただし製造税・譲渡税は2026年1月1日から$0となり、Silencer Shop Found. v. ATF（テキサス北部地区連邦地裁、2026年8月5日）を受けて、ATFは2026年10月9日から全国でNFA上の事前承認（Form 1／Form 4）と登録の要件を執行していない。これは執行裁量であり、法改正や判決の変更で再開され得る。現在も必要なもの：GCAの手続（FFL経由のForm 4473とNICS照会、禁止対象者の所持禁止）、SBR／SBSを州外へ運ぶ前のATF Form 20（18 U.S.C. § 922(a)(4)）、州法・地方条例の遵守（未登録のNFA品を禁じる州が多い）。Form 1／Form 4による任意登録は引き続き可能。',
+  covOld:'【2026年10月8日以前の運用】製造前にATF Form 1、譲受前にForm 4の承認とNFRTR（全米銃器登録・譲渡記録）への登録が必要。未登録品の所持は26 U.S.C. § 5861(d)違反で、10年以下の拘禁刑の対象。',
+  unregCov:'【未登録のNFA品目】NFRTRに登録の無いSBR／SBS／AOW／サプレッサーの受領・所持は26 U.S.C. § 5861(d)違反。所持者による事後登録はできない。',
+  mgT:'【譲渡可能な機関銃】1986年5月19日より前に適法に登録・所持されていた機関銃に限り、民間人が所持・譲受できる（18 U.S.C. § 922(o)(2)(B)）。譲受にはATF Form 4の承認、NFRTRへの登録、$200の譲渡税が必要。機関銃にはNFAの全規定が現在も適用される。',
+  post86:'【1986年5月19日以降の機関銃】18 U.S.C. § 922(o)により民間人の所持・譲渡は違法。例外は連邦・州の政府機関による所持と、その権限の下での所持のみ。',
+  unregMG:'【未登録の機関銃】NFRTRに登録の無い機関銃の所持は違法（26 U.S.C. § 5861(d)、18 U.S.C. § 922(o)）。連邦法は未登録NFA品の事後登録を原則として認めておらず、製造年が古くても合法化する手段は無い。',
+  dd:'【デストラクティブ・デバイス】$200の課税が維持されており、NFAの承認（Form 1／Form 4）・登録の要件が現在も全面的に適用される。',
+  unregDD:'【未登録のデストラクティブ・デバイス】DDにはNFAの全規定が適用され、未登録品の受領・所持は26 U.S.C. § 5861(d)違反。'
+};
+const COND_REFS={cov:['atf2026','atfOL','usc5811','usc922'],covOld:['usc5861'],unregCov:['usc5861'],mgT:['usc922','atfOL'],post86:['usc922'],unregMG:['usc5861','usc922','atf2026'],dd:['usc5811','atfOL'],unregDD:['usc5861','atfOL']};
+
+function classify(f,L){
+  const T=[],miss=[],items=[];let cat=null,cls='',unk=false,lchUnk=false;
+  const t=(s,c)=>T.push([s,c]),need=s=>{miss.push(s);unk=true},nfa=(k,c,l)=>{cat=c;cls=l;items.push(k)};
+  if(f.d==='parts'){nfa('MG','MG','Machinegun — conversion device, § 5845(b)');t('Any part designed and intended solely and exclusively for converting a weapon into a machinegun is itself a "machinegun" — no host gun required.','usc5845')}
+  else if(f.fire==='auto'){nfa('MG','MG','Machinegun — § 5845(b)');t('Shoots, or is designed to shoot, more than one shot by a single function of the trigger → machinegun. Barrel, stock and bore tests no longer matter.','usc5845')}
+  else if(f.fire==null){need('発射機構（半自動のみか、自動射撃が可能か）');t('Fire-control group not examined → a machinegun can be neither confirmed nor ruled out.','usc5845')}
+  else{
+    if(f.bump)t('Bump stock fitted: still one shot per function of the trigger → not a machinegun.','cargill');
+    const sh=f.stk&&f.stk!=='none'&&!(f.stk==='brace'&&!L.braceRule);
+    if(f.d==='launcher'){cat='OTHER';cls='Launcher'}
+    else if(f.cr){cat=f.d==='handgun'?'PISTOL':f.bore==='s'?'SHOTGUN':'RIFLE';cls='GCA firearm (curio or relic) — removed from the NFA as a collector\'s item';
+      t('Listed in ATF Curios or Relics List, Section III → excluded from the NFA under the last sentence of § 5845(a). Still a GCA "firearm".','crlist')}
+    else if(sh){
+      if(f.d==='handgun')t('A handgun fitted with a shoulder stock is a weapon made and intended to be fired from the shoulder → treated as a rifle.','rul2011_4');
+      if(f.bore==='r'){
+        if(f.bd>L.ddBore){nfa('DD','OTHER','Destructive device — § 5845(f)(2)');t('Bore '+f.bd+' in is more than '+L.ddBore+' in → destructive device.','usc5845')}
+        else if(f.bl==null)need('銃身長（'+L.rifleBbl+'インチ以上か未満か）');
+        else if(f.bl<L.rifleBbl){nfa('SBR','SBR','Short-barreled rifle — § 5845(a)(3)');t('Shoulder-fired, rifled bore, barrel '+f.bl+' in < '+L.rifleBbl+' in → short-barreled rifle.','usc5845')}
+        else if(f.oal==null)need('全長');
+        else if(f.oal<L.minOal){nfa('SBR','SBR','Weapon made from a rifle — § 5845(a)(4)');t('Overall length '+f.oal+' in < '+L.minOal+' in → weapon made from a rifle.','usc5845')}
+        else{cat='RIFLE';cls='Rifle — GCA (Title I) firearm';t('Shoulder-fired, rifled bore, barrel '+f.bl+' in ≥ '+L.rifleBbl+' in, overall '+f.oal+' in ≥ '+L.minOal+' in'+(f.stk==='fold'||f.stk==='adj'?' (measured with the stock extended)':'')+' → ordinary rifle.',f.stk==='fold'?'nfahb':'usc5845')}
+      }else{
+        if(f.ns&&f.bd>L.ddBore){nfa('DD','OTHER','Destructive device — non-sporting shotgun, § 5845(f)(2)');t('Shotgun bore '+f.bd+' in > '+L.ddBore+' in and ATF has ruled this model not "particularly suitable for sporting purposes" → destructive device.','rul94_2')}
+        else if(f.bl==null)need('銃身長（'+L.sgBbl+'インチ以上か未満か）');
+        else if(f.bl<L.sgBbl){nfa('SBS','SBS','Short-barreled shotgun — § 5845(a)(1)');t('Shoulder-fired, smooth bore, barrel '+f.bl+' in < '+L.sgBbl+' in → short-barreled shotgun.','usc5845')}
+        else if(f.oal==null)need('全長');
+        else if(f.oal<L.minOal){nfa('SBS','SBS','Weapon made from a shotgun — § 5845(a)(2)');t('Overall length '+f.oal+' in < '+L.minOal+' in → weapon made from a shotgun.','usc5845')}
+        else{cat='SHOTGUN';cls='Shotgun — GCA (Title I) firearm';t('Shoulder-fired, smooth bore, barrel '+f.bl+' in ≥ '+L.sgBbl+' in, overall '+f.oal+' in ≥ '+L.minOal+' in. The bore is over ½ in, but sporting shotguns are excepted from the destructive-device definition.','usc5845')}
+      }
+    }else if(f.hist===null){need('製造履歴（最初から拳銃として製造されたか、ライフル・散弾銃を切り詰めたものか）');t('Build history unknown: a factory-built handgun and a cut-down long gun are classified differently.','usc5845')}
+    else if(f.hist==='cut-rifle'){
+      if(f.bl<L.rifleBbl||f.oal<L.minOal){nfa('SBR','SBR','Weapon made from a rifle — § 5845(a)(4)');t('Made from a rifle; barrel '+f.bl+' in / overall '+f.oal+' in is under '+L.rifleBbl+' in / '+L.minOal+' in → NFA weapon made from a rifle.','usc5845')}
+      else{cat='RIFLE';cls='Weapon made from a rifle, above NFA limits — GCA firearm';t('Made from a rifle but still at least '+L.rifleBbl+' in barrel and '+L.minOal+' in overall → not an NFA firearm.','usc5845')}}
+    else if(f.hist==='cut-shotgun'){
+      if(f.bl<L.sgBbl||f.oal<L.minOal){nfa('SBS','SBS','Weapon made from a shotgun — § 5845(a)(2)');t('Made from a shotgun (it once had a shoulder stock); barrel '+f.bl+' in / overall '+f.oal+' in is under '+L.sgBbl+' in / '+L.minOal+' in → NFA weapon made from a shotgun.','usc5845')}
+      else{cat='SHOTGUN';cls='Weapon made from a shotgun, above NFA limits — GCA firearm';t('Made from a shotgun but still at least '+L.sgBbl+' in barrel and '+L.minOal+' in overall → not an NFA firearm.','usc5845')}}
+    else if(f.d==='pgo'){
+      t('Built with a pistol grip only and never fitted with a shoulder stock → not a "shotgun" (not intended to be fired from the shoulder), so it cannot be a short-barreled shotgun.','usc5845');
+      if(f.oal==null)need('全長');
+      else if(f.oal<L.minOal){nfa('AOW','AOW','Any other weapon — § 5845(e)');t('Overall length '+f.oal+' in < '+L.minOal+' in → ATF treats a weapon under 26 in overall as capable of being concealed on the person; it is not a pistol or revolver → any other weapon.','usc5845')}
+      else{cat='OTHER';cls='"Firearm" (pistol-grip only) — GCA, not NFA';t('Overall length '+f.oal+' in ≥ '+L.minOal+' in → ATF does not treat it as concealable → GCA "firearm" only (it becomes an AOW if actually concealed or shortened).','usc5845')}}
+    else if(f.bore==='s'){nfa('AOW','AOW','Any other weapon — § 5845(e)');t('Pistol or revolver with a smooth bore designed to fire a fixed shotgun shell → named expressly in the "any other weapon" definition.','usc5845')}
+    else if(f.vfg){
+      t('ATF position: a handgun with a vertical fore grip is no longer designed to be held and fired with one hand → no longer a "pistol".','vfg2006');
+      if(f.oal==null)need('全長');
+      else if(f.oal<L.minOal){nfa('AOW','AOW','Any other weapon — § 5845(e)');t('Concealable (overall '+f.oal+' in < '+L.minOal+' in) → any other weapon.','vfg2006')}
+      else{cat='OTHER';cls='"Firearm" — GCA, not NFA';t('Overall '+f.oal+' in ≥ '+L.minOal+' in → GCA "firearm" only.','usc5845')}}
+    else{cat='PISTOL';cls='Handgun (pistol / revolver) — GCA (Title I) firearm';t('Rifled bore, designed to be fired with one hand, no shoulder stock, no vertical fore grip → pistol/revolver. Rifled-bore pistols and revolvers are expressly excluded from "any other weapon".','usc5845');
+      if(f.stk==='brace')t('Stabilizing brace: the 2023 brace rule has been vacated and ATF has proposed rescinding it; a brace is not treated as a shoulder stock in this ruleset.','atfRepeal')}
+  }
+  if(f.sup){items.push('SIL');t('The attached silencer is itself an NFA "firearm" (§ 5845(a)(7)); it does not change the host weapon\'s category.','usc5845')}
+  if(f.lch){const m=f.lch.mm;
+    if(m==null){lchUnk=true;miss.push('ランチャーの口径（37mm信号用か、40mm擲弾用か）')}
+    else if(m===37&&f.lch.ap!==true){t('37/38 mm gas/flare launcher with no anti-personnel ammunition on hand → signaling device, excluded from the destructive-device definition.','rul95_3');if(f.d==='launcher')cls='Signaling / gas launcher — not a destructive device'}
+    else{items.push('DD');t('Launcher bore '+m+' mm is more than ½ in and it is a weapon'+(m===37?' (anti-personnel ammunition on hand)':'')+' → destructive device.',m===37?'rul95_3':'usc5845');if(f.d==='launcher')cls='Destructive device — § 5845(f)'}}
+  // status: each component yields a [low,high] range; overall = max. If low≠high the status cannot be determined.
+  const R=[unk?[0,2]:[0,0]],tags=[];
+  for(const k of items){let r;
+    if(k==='MG'){
+      if(f.nfrtr==='none')r=[2,2,'unregMG'];
+      else if(f.made!=null&&f.made>L.mgYear)r=[2,2,'post86'];
+      else if((f.made!=null&&f.made<L.mgYear)||f.nfrtr==='reg')r=[1,1,'mgT'];
+      else{r=[1,2];miss.push('製造・登録の時期（'+'1986年5月19日より前に適法に登録されたか）')}
+      t(r[2]==='post86'?'Made in '+f.made+', after '+L.mgCutoff+' → no civilian possession under § 922(o).':r[2]==='unregMG'?'No NFRTR registration → contraband machinegun; it cannot be registered after the fact.':r[2]==='mgT'?'Registered machinegun predating '+L.mgCutoff+' → transferable, lawful only within the NFA.':'Date of manufacture/registration relative to '+L.mgCutoff+' is unknown → transferable or prohibited cannot be decided.','usc922')}
+    else if(k==='DD'){r=f.nfrtr==='none'?[2,2,'unregDD']:[1,1,'dd'];t(r[2]==='dd'?'Destructive devices keep the $200 tax → full NFA registration and approval still apply.':'Destructive device with no NFRTR registration → unlawful to possess.',r[2]==='dd'?'atfOL':'usc5861')}
+    else if(L.zeroTaxEnforced){r=f.nfrtr==='none'?[2,2,'unregCov']:[1,1,'covOld'];t(r[2]==='covOld'?NFA_NAME[k].split(' —')[0]+': lawful only with ATF approval and NFRTR registration.':NFA_NAME[k].split(' —')[0]+' with no NFRTR registration → unlawful to possess.','usc5861')}
+    else{r=[1,1,'cov'];t(NFA_NAME[k].split(' —')[0]+': still an NFA-defined firearm, but a $0-tax item — ATF has not enforced NFA approval/registration for it since Oct 9, 2026'+(f.nfrtr==='none'?' (so "no record" does not make it PROHIBITED under this ruleset)':'')+'. GCA, Form 20 and state law still apply.','atf2026')}
+    R.push(r);if(r[2]&&!tags.includes(r[2]))tags.push(r[2])}
+  if(lchUnk)R.push([0,1]);
+  const lo=Math.max(...R.map(r=>r[0])),hi=Math.max(...R.map(r=>r[1])),status=lo===hi?STATUS[lo]:'INSUFFICIENT';
+  if(!items.length&&!unk&&!lchUnk)t('No NFA item present → no federal registration; ordinary GCA rules only (state law may differ).','usc921');
+  if(unk){cat=null;cls='UNDETERMINED'}
+  const refs=[];T.forEach(x=>{if(x[1]&&!refs.includes(x[1]))refs.push(x[1])});tags.forEach(g=>COND_REFS[g].forEach(c=>{if(!refs.includes(c))refs.push(c)}));
+  return{cat,cls,status,trace:T,missing:miss,conds:status==='INSUFFICIENT'?[]:tags.map(g=>COND[g]),nfa:items.map(k=>NFA_NAME[k]),refs};
+}
+
+/* 4. DATA ------------------------------------------------------------
+   IMAGES[id] = {urls:[...tried in order], file, author, license, licenseUrl, page}   (license-checked; see CREDITS)
+   QUESTIONS: n name · mk manufacturer · bt base type · pa custom parts · f facts for classify() (+ display-only: cal, a, o, note)
+              x [expected category|null, expected status] for the CURRENT ruleset · xc expected status under the HISTORICAL ruleset if different
+              jp explanation · r extra reference ids · alt extra accepted categories (optional)                                             */
+const IMAGES={"glock17":{"urls":["https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3b/Glock_17_%286825676904%29.jpg/960px-Glock_17_%286825676904%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","https://commons.wikimedia.org/wiki/Special:FilePath/Glock_17_%286825676904%29.jpg?width=960"],"file":"Glock 17 (6825676904).jpg","author":"Askild Antonsen","license":"CC BY 2.0","licenseUrl":"https://creativecommons.org/licenses/by/2.0","page":"https://commons.wikimedia.org/wiki/File:Glock_17_(6825676904).jpg"},
+"sw686":{"urls":["https://thumb.wikimedia.org/wikipedia/commons/thumb/1/17/Smith_and_Wesson_686.jpg/960px-Smith_and_Wesson_686.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","https://commons.wikimedia.org/wiki/Special:FilePath/Smith_and_Wesson_686.jpg?width=960"],"file":"Smith and Wesson 686.jpg","author":"U.S. Bureau of Alcohol, Tobacco, Firearms and Explosives","license":"Public domain","licenseUrl":"","page":"https://commons.wikimedia.org/wiki/File:Smith_and_Wesson_686.jpg"},
+"judge":{"urls":["https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ed/Taurus_Judge_Magnum_noBG.jpg/960px-Taurus_Judge_Magnum_noBG.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","https://commons.wikimedia.org/wiki/Special:FilePath/Taurus_Judge_Magnum_noBG.jpg?width=960"],"file":"Taurus Judge Magnum noBG.jpg","author":"HarveyHenkelmann","license":"CC BY-SA 4.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/4.0","page":"https://commons.wikimedia.org/wiki/File:Taurus_Judge_Magnum_noBG.jpg"},
+"ruger1022":{"urls":["https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cd/Ruger-1022.jpg/960px-Ruger-1022.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","https://commons.wikimedia.org/wiki/Special:FilePath/Ruger-1022.jpg?width=960"],"file":"Ruger-1022.jpg","author":"Dictouray at English Wikipedia","license":"CC BY-SA 3.0","licenseUrl":"http://creativecommons.org/licenses/by-sa/3.0/","page":"https://commons.wikimedia.org/wiki/File:Ruger-1022.jpg"},
+"garand":{"urls":["https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9e/M1_Garand_rifle_-_USA_-_30-06_-_Arm%C3%A9museum.jpg/960px-M1_Garand_rifle_-_USA_-_30-06_-_Arm%C3%A9museum.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","https://commons.wikimedia.org/wiki/Special:FilePath/M1_Garand_rifle_-_USA_-_30-06_-_Arm%C3%A9museum.jpg?width=960"],"file":"M1 Garand rifle - USA - 30-06 - Armémuseum.jpg","author":"Armémuseum (The Swedish Army Museum)","license":"Public domain","licenseUrl":"","page":"https://commons.wikimedia.org/wiki/File:M1_Garand_rifle_-_USA_-_30-06_-_Arm%C3%A9museum.jpg"},
+"barrett":{"urls":["https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f2/Barrett_M82.jpg/960px-Barrett_M82.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","https://commons.wikimedia.org/wiki/Special:FilePath/Barrett_M82.jpg?width=960"],"file":"Barrett M82.jpg","author":"U.S. Bureau of Alcohol, Tobacco, Firearms and Explosives","license":"Public domain","licenseUrl":"","page":"https://commons.wikimedia.org/wiki/File:Barrett_M82.jpg"},
+"ps90":{"urls":["https://upload.wikimedia.org/wikipedia/commons/7/71/PS90.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled","https://commons.wikimedia.org/wiki/Special:FilePath/PS90.jpg?width=960"],"file":"PS90.jpg","author":"Metroplex at English Wikipedia","license":"CC BY-SA 3.0","licenseUrl":"http://creativecommons.org/licenses/by-sa/3.0/","page":"https://commons.wikimedia.org/wiki/File:PS90.jpg"},
+"ksg":{"urls":["https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ea/Kel-tec_KSG1.jpg/960px-Kel-tec_KSG1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","https://commons.wikimedia.org/wiki/Special:FilePath/Kel-tec_KSG1.jpg?width=960"],"file":"Kel-tec KSG1.jpg","author":"Mesa Tactical","license":"CC BY 2.0","licenseUrl":"https://creativecommons.org/licenses/by/2.0","page":"https://commons.wikimedia.org/wiki/File:Kel-tec_KSG1.jpg"},
+"coach":{"urls":["https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0a/Stoeger-Coach-Gun.jpg/960px-Stoeger-Coach-Gun.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","https://commons.wikimedia.org/wiki/Special:FilePath/Stoeger-Coach-Gun.jpg?width=960"],"file":"Stoeger-Coach-Gun.jpg","author":"Picanox","license":"CC BY-SA 4.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/4.0","page":"https://commons.wikimedia.org/wiki/File:Stoeger-Coach-Gun.jpg"},
+"stag":{"urls":["https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2c/Stag_Arms_Stag_6.8.jpg/960px-Stag_Arms_Stag_6.8.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","https://commons.wikimedia.org/wiki/Special:FilePath/Stag_Arms_Stag_6.8.jpg?width=960"],"file":"Stag Arms Stag 6.8.jpg","author":"U.S. Bureau of Alcohol, Tobacco, Firearms and Explosives","license":"Public domain","licenseUrl":"","page":"https://commons.wikimedia.org/wiki/File:Stag_Arms_Stag_6.8.jpg"},
+"m1a1carb":{"urls":["https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d1/M1_carbin_with_folding_stock-IMG_6561-white.jpg/960px-M1_carbin_with_folding_stock-IMG_6561-white.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","https://commons.wikimedia.org/wiki/Special:FilePath/M1_carbin_with_folding_stock-IMG_6561-white.jpg?width=960"],"file":"M1 carbin with folding stock-IMG 6561-white.jpg","author":"Rama","license":"CC BY-SA 3.0 fr","licenseUrl":"https://creativecommons.org/licenses/by-sa/3.0/fr/deed.en","page":"https://commons.wikimedia.org/wiki/File:M1_carbin_with_folding_stock-IMG_6561-white.jpg"},
+"bump":{"urls":["https://upload.wikimedia.org/wikipedia/commons/3/3b/Slide_Fire_Solutions_Slidefire_Stock_on_a_GP_WASR-10_AK-47_%28no_watermark%29.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled","https://commons.wikimedia.org/wiki/Special:FilePath/Slide_Fire_Solutions_Slidefire_Stock_on_a_GP_WASR-10_AK-47_%28no_watermark%29.JPG?width=960"],"file":"Slide Fire Solutions Slidefire Stock on a GP WASR-10 AK-47 (no watermark).JPG","author":"WASR","license":"CC BY-SA 3.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/3.0","page":"https://commons.wikimedia.org/wiki/File:Slide_Fire_Solutions_Slidefire_Stock_on_a_GP_WASR-10_AK-47_(no_watermark).JPG"},
+"hipower":{"urls":["https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1b/Pistolet_semi-automatique_FN-Browning_Grande_Puissance_1935_Capitan_avec_crosse_d%27%C3%A9paule_01.jpg/960px-Pistolet_semi-automatique_FN-Browning_Grande_Puissance_1935_Capitan_avec_crosse_d%27%C3%A9paule_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","https://commons.wikimedia.org/wiki/Special:FilePath/Pistolet_semi-automatique_FN-Browning_Grande_Puissance_1935_Capitan_avec_crosse_d%27%C3%A9paule_01.jpg?width=960"],"file":"Pistolet semi-automatique FN-Browning Grande Puissance 1935 Capitan avec crosse d'épaule 01.jpg","author":"Gabon100","license":"CC BY-SA 4.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/4.0","page":"https://commons.wikimedia.org/wiki/File:Pistolet_semi-automatique_FN-Browning_Grande_Puissance_1935_Capitan_avec_crosse_d%27%C3%A9paule_01.jpg"},
+"flare37":{"urls":["https://thumb.wikimedia.org/wikipedia/commons/thumb/7/73/37mm_flare_launcher1.JPG/960px-37mm_flare_launcher1.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","https://commons.wikimedia.org/wiki/Special:FilePath/37mm_flare_launcher1.JPG?width=960"],"file":"37mm flare launcher1.JPG","author":"Bates & Dittus LLC","license":"CC BY-SA 3.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/3.0","page":"https://commons.wikimedia.org/wiki/File:37mm_flare_launcher1.JPG"},
+"roni":{"urls":["https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b6/Micro_RONI_kit_-_Right.jpg/960px-Micro_RONI_kit_-_Right.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","https://commons.wikimedia.org/wiki/Special:FilePath/Micro_RONI_kit_-_Right.jpg?width=960"],"file":"Micro RONI kit - Right.jpg","author":"יאיר צפורי","license":"CC BY-SA 4.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/4.0","page":"https://commons.wikimedia.org/wiki/File:Micro_RONI_kit_-_Right.jpg"},
+"vector":{"urls":["https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0c/KRISS_Vector_SBR_9mm_semi-automatic%2C_bullet_casings_on_the_floor.jpg/960px-KRISS_Vector_SBR_9mm_semi-automatic%2C_bullet_casings_on_the_floor.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","https://commons.wikimedia.org/wiki/Special:FilePath/KRISS_Vector_SBR_9mm_semi-automatic%2C_bullet_casings_on_the_floor.jpg?width=960"],"file":"KRISS Vector SBR 9mm semi-automatic, bullet casings on the floor.jpg","author":"Alexis Jazz","license":"CC BY 4.0","licenseUrl":"https://creativecommons.org/licenses/by/4.0","page":"https://commons.wikimedia.org/wiki/File:KRISS_Vector_SBR_9mm_semi-automatic,_bullet_casings_on_the_floor.jpg"},
+"ruger2245":{"urls":["https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f3/Ruger_Standard_Mark_IV_22-45_Lite_%2855329608114%29.jpg/960px-Ruger_Standard_Mark_IV_22-45_Lite_%2855329608114%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","https://commons.wikimedia.org/wiki/Special:FilePath/Ruger_Standard_Mark_IV_22-45_Lite_%2855329608114%29.jpg?width=960"],"file":"Ruger Standard Mark IV 22-45 Lite (55329608114).jpg","author":"Mitch Barrie","license":"CC BY-SA 4.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/4.0","page":"https://commons.wikimedia.org/wiki/File:Ruger_Standard_Mark_IV_22-45_Lite_(55329608114).jpg"},
+"sr25":{"urls":["https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c7/SR-25_pic02.jpg/960px-SR-25_pic02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","https://commons.wikimedia.org/wiki/Special:FilePath/SR-25_pic02.jpg?width=960"],"file":"SR-25 pic02.jpg","author":"Zachi Evenor and User:MathKnight","license":"CC BY 2.0","licenseUrl":"https://creativecommons.org/licenses/by/2.0","page":"https://commons.wikimedia.org/wiki/File:SR-25_pic02.jpg"},
+"serbu":{"urls":["https://thumb.wikimedia.org/wikipedia/commons/thumb/0/08/My_Serbu.jpg/960px-My_Serbu.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","https://commons.wikimedia.org/wiki/Special:FilePath/My_Serbu.jpg?width=960"],"file":"My Serbu.jpg","author":"Bluejames19","license":"Public domain","licenseUrl":"","page":"https://commons.wikimedia.org/wiki/File:My_Serbu.jpg"},
+"ithaca":{"urls":["https://upload.wikimedia.org/wikipedia/commons/2/20/Ithaca-auto-burglar.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled","https://commons.wikimedia.org/wiki/Special:FilePath/Ithaca-auto-burglar.jpg?width=960"],"file":"Ithaca-auto-burglar.jpg","author":"U.S. Bureau of Alcohol, Tobacco, Firearms and Explosives","license":"Public domain","licenseUrl":"","page":"https://commons.wikimedia.org/wiki/File:Ithaca-auto-burglar.jpg"},
+"lupara":{"urls":["https://thumb.wikimedia.org/wikipedia/commons/thumb/3/30/Lupara.jpg/960px-Lupara.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","https://commons.wikimedia.org/wiki/Special:FilePath/Lupara.jpg?width=960"],"file":"Lupara.jpg","author":"Bluedog","license":"CC BY-SA 3.0","licenseUrl":"http://creativecommons.org/licenses/by-sa/3.0/","page":"https://commons.wikimedia.org/wiki/File:Lupara.jpg"},
+"saiga12k":{"urls":["https://thumb.wikimedia.org/wikipedia/commons/thumb/3/33/Saiga_12K.JPG/960px-Saiga_12K.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","https://commons.wikimedia.org/wiki/Special:FilePath/Saiga_12K.JPG?width=960"],"file":"Saiga 12K.JPG","author":"Hrd10","license":"CC0","licenseUrl":"http://creativecommons.org/publicdomain/zero/1.0/deed.en","page":"https://commons.wikimedia.org/wiki/File:Saiga_12K.JPG"},
+"striker":{"urls":["https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b0/Armsel_Striker_no_background.png/960px-Armsel_Striker_no_background.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","https://commons.wikimedia.org/wiki/Special:FilePath/Armsel_Striker_no_background.png?width=960"],"file":"Armsel Striker no background.png","author":"Rama","license":"CC BY-SA 2.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/2.0","page":"https://commons.wikimedia.org/wiki/File:Armsel_Striker_no_background.png"},
+"m79":{"urls":["https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/M79_Grenade_Launcher_%287414625716%29.jpg/960px-M79_Grenade_Launcher_%287414625716%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","https://commons.wikimedia.org/wiki/Special:FilePath/M79_Grenade_Launcher_%287414625716%29.jpg?width=960"],"file":"M79 Grenade Launcher (7414625716).jpg","author":"U.S. Air Force","license":"Public domain","licenseUrl":"","page":"https://commons.wikimedia.org/wiki/File:M79_Grenade_Launcher_(7414625716).jpg"},
+"mac10":{"urls":["https://upload.wikimedia.org/wikipedia/commons/d/db/MAC10.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled","https://commons.wikimedia.org/wiki/Special:FilePath/MAC10.jpg?width=960"],"file":"MAC10.jpg","author":"Mike Cumpston (Mcumpston at English Wikipedia)","license":"Public domain","licenseUrl":"","page":"https://commons.wikimedia.org/wiki/File:MAC10.jpg"},
+"m16a1":{"urls":["https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6b/M16A1_brimob.jpg/960px-M16A1_brimob.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","https://commons.wikimedia.org/wiki/Special:FilePath/M16A1_brimob.jpg?width=960"],"file":"M16A1 brimob.jpg","author":"Dragunova","license":"CC BY-SA 3.0","licenseUrl":"http://creativecommons.org/licenses/by-sa/3.0/","page":"https://commons.wikimedia.org/wiki/File:M16A1_brimob.jpg"},
+"m4":{"urls":["https://thumb.wikimedia.org/wikipedia/commons/thumb/6/68/PEO_M4_Carbine_RAS_M68_CCO.png/960px-PEO_M4_Carbine_RAS_M68_CCO.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","https://commons.wikimedia.org/wiki/Special:FilePath/PEO_M4_Carbine_RAS_M68_CCO.png?width=960"],"file":"PEO M4 Carbine RAS M68 CCO.png","author":"PEO Soldier (U.S. Army)","license":"Public domain","licenseUrl":"","page":"https://commons.wikimedia.org/wiki/File:PEO_M4_Carbine_RAS_M68_CCO.png"},
+"m4m203":{"urls":["https://thumb.wikimedia.org/wikipedia/commons/thumb/3/31/M4_Carbine_with_M203_Grenade_Launcher_%287414626424%29.jpg/960px-M4_Carbine_with_M203_Grenade_Launcher_%287414626424%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","https://commons.wikimedia.org/wiki/Special:FilePath/M4_Carbine_with_M203_Grenade_Launcher_%287414626424%29.jpg?width=960"],"file":"M4 Carbine with M203 Grenade Launcher (7414626424).jpg","author":"U.S. Air Force","license":"Public domain","licenseUrl":"","page":"https://commons.wikimedia.org/wiki/File:M4_Carbine_with_M203_Grenade_Launcher_(7414626424).jpg"},
+"p90":{"urls":["https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1d/FN-P90_2.jpg/960px-FN-P90_2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","https://commons.wikimedia.org/wiki/Special:FilePath/FN-P90_2.jpg?width=960"],"file":"FN-P90 2.jpg","author":"The RedBurn","license":"CC0","licenseUrl":"http://creativecommons.org/publicdomain/zero/1.0/deed.en","page":"https://commons.wikimedia.org/wiki/File:FN-P90_2.jpg"},
+"glock18":{"urls":["https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3b/Glock_18C.jpg/960px-Glock_18C.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","https://commons.wikimedia.org/wiki/Special:FilePath/Glock_18C.jpg?width=960"],"file":"Glock 18C.jpg","author":"AmmuNation","license":"CC BY-SA 4.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/4.0","page":"https://commons.wikimedia.org/wiki/File:Glock_18C.jpg"},
+"switches":{"urls":["https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1b/PMF-GlockSwitchAndSwiftLink.png/960px-PMF-GlockSwitchAndSwiftLink.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","https://commons.wikimedia.org/wiki/Special:FilePath/PMF-GlockSwitchAndSwiftLink.png?width=960"],"file":"PMF-GlockSwitchAndSwiftLink.png","author":"U.S. Department of Justice, Bureau of Alcohol, Tobacco, Firearms and Explosives","license":"Public domain","licenseUrl":"","page":"https://commons.wikimedia.org/wiki/File:PMF-GlockSwitchAndSwiftLink.png"},
+"m249":{"urls":["https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ae/PEO_M249_Para_ACOG.jpg/960px-PEO_M249_Para_ACOG.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","https://commons.wikimedia.org/wiki/Special:FilePath/PEO_M249_Para_ACOG.jpg?width=960"],"file":"PEO M249 Para ACOG.jpg","author":"PEO Soldier (U.S. Army)","license":"Public domain","licenseUrl":"","page":"https://commons.wikimedia.org/wiki/File:PEO_M249_Para_ACOG.jpg"},
+"aa12":{"urls":["https://thumb.wikimedia.org/wikipedia/commons/thumb/7/75/AA-12.jpg/960px-AA-12.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","https://commons.wikimedia.org/wiki/Special:FilePath/AA-12.jpg?width=960"],"file":"AA-12.jpg","author":"Mulhollant","license":"CC BY-SA 3.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/3.0","page":"https://commons.wikimedia.org/wiki/File:AA-12.jpg"},
+"mp5k":{"urls":["https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f9/MP5K_Submachine_Gun_%287414624602%29_noBG.png/960px-MP5K_Submachine_Gun_%287414624602%29_noBG.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","https://commons.wikimedia.org/wiki/Special:FilePath/MP5K_Submachine_Gun_%287414624602%29_noBG.png?width=960"],"file":"MP5K Submachine Gun (7414624602) noBG.png","author":"U.S. Air Force (background removed by a Commons contributor)","license":"CC BY-SA 4.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/4.0","page":"https://commons.wikimedia.org/wiki/File:MP5K_Submachine_Gun_(7414624602)_noBG.png"},
+"b93r":{"urls":["https://upload.wikimedia.org/wikipedia/commons/9/9d/Beretta_93r_modern.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled","https://commons.wikimedia.org/wiki/Special:FilePath/Beretta_93r_modern.jpg?width=960"],"file":"Beretta 93r modern.jpg","author":"Mrclean47","license":"CC BY-SA 4.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/4.0","page":"https://commons.wikimedia.org/wiki/File:Beretta_93r_modern.jpg"},
+"aps":{"urls":["https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3e/Stechkin_APS.jpg/960px-Stechkin_APS.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","https://commons.wikimedia.org/wiki/Special:FilePath/Stechkin_APS.jpg?width=960"],"file":"Stechkin APS.jpg","author":"Vitaly V. Kuzmin","license":"CC BY-SA 4.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/4.0","page":"https://commons.wikimedia.org/wiki/File:Stechkin_APS.jpg"},
+"mp40":{"urls":["https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/MP_40_AYF_3.JPG/960px-MP_40_AYF_3.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","https://commons.wikimedia.org/wiki/Special:FilePath/MP_40_AYF_3.JPG?width=960"],"file":"MP 40 AYF 3.JPG","author":"Quickload at English Wikipedia","license":"CC BY-SA 3.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/3.0","page":"https://commons.wikimedia.org/wiki/File:MP_40_AYF_3.JPG"},
+"m14":{"urls":["https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f9/M14_rifle_-_USA_-_7%2C62x51mm_-_Arm%C3%A9museum_noBG.png/960px-M14_rifle_-_USA_-_7%2C62x51mm_-_Arm%C3%A9museum_noBG.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","https://commons.wikimedia.org/wiki/Special:FilePath/M14_rifle_-_USA_-_7%2C62x51mm_-_Arm%C3%A9museum_noBG.png?width=960"],"file":"M14 rifle - USA - 7,62x51mm - Armémuseum noBG.png","author":"Armémuseum (The Swedish Army Museum)","license":"CC BY-SA 4.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/4.0","page":"https://commons.wikimedia.org/wiki/File:M14_rifle_-_USA_-_7,62x51mm_-_Arm%C3%A9museum_noBG.png"},
+"rpg7":{"urls":["https://thumb.wikimedia.org/wikipedia/commons/thumb/3/33/RPG-7_detached.jpg/960px-RPG-7_detached.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","https://commons.wikimedia.org/wiki/Special:FilePath/RPG-7_detached.jpg?width=960"],"file":"RPG-7 detached.jpg","author":"Michal Maňas","license":"CC BY 2.5","licenseUrl":"https://creativecommons.org/licenses/by/2.5","page":"https://commons.wikimedia.org/wiki/File:RPG-7_detached.jpg"},
+"akm":{"urls":["https://thumb.wikimedia.org/wikipedia/commons/thumb/8/80/AKM_automatkarbin%2C_Ryssland_-_7%2C62x39mm_-_Arm%C3%A9museum.jpg/960px-AKM_automatkarbin%2C_Ryssland_-_7%2C62x39mm_-_Arm%C3%A9museum.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","https://commons.wikimedia.org/wiki/Special:FilePath/AKM_automatkarbin%2C_Ryssland_-_7%2C62x39mm_-_Arm%C3%A9museum.jpg?width=960"],"file":"AKM automatkarbin, Ryssland - 7,62x39mm - Armémuseum.jpg","author":"Armémuseum (The Swedish Army Museum)","license":"CC BY 4.0","licenseUrl":"https://creativecommons.org/licenses/by/4.0","page":"https://commons.wikimedia.org/wiki/File:AKM_automatkarbin,_Ryssland_-_7,62x39mm_-_Arm%C3%A9museum.jpg"},
+"m4gery":{"urls":["https://upload.wikimedia.org/wikipedia/commons/0/02/M4gery.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled","https://commons.wikimedia.org/wiki/Special:FilePath/M4gery.jpg?width=960"],"file":"M4gery.jpg","author":"Mika Järvinen","license":"CC BY 2.0","licenseUrl":"https://creativecommons.org/licenses/by/2.0","page":"https://commons.wikimedia.org/wiki/File:M4gery.jpg"},
+"uzi":{"urls":["https://thumb.wikimedia.org/wikipedia/commons/thumb/4/48/UZI_Submachine_Gun_%287414624230%29.jpg/960px-UZI_Submachine_Gun_%287414624230%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","https://commons.wikimedia.org/wiki/Special:FilePath/UZI_Submachine_Gun_%287414624230%29.jpg?width=960"],"file":"UZI Submachine Gun (7414624230).jpg","author":"U.S. Air Force","license":"Public domain","licenseUrl":"","page":"https://commons.wikimedia.org/wiki/File:UZI_Submachine_Gun_(7414624230).jpg"},
+"mareleg":{"urls":["https://upload.wikimedia.org/wikipedia/commons/a/a4/MareLeg.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled","https://commons.wikimedia.org/wiki/Special:FilePath/MareLeg.JPG?width=960"],"file":"MareLeg.JPG","author":"Mike - Μολὼν λαβέ","license":"CC0","licenseUrl":"http://creativecommons.org/publicdomain/zero/1.0/deed.en","page":"https://commons.wikimedia.org/wiki/File:MareLeg.JPG"},
+"plr16":{"urls":["https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6c/Kel-Tec_PLR-16.jpg/960px-Kel-Tec_PLR-16.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","https://commons.wikimedia.org/wiki/Special:FilePath/Kel-Tec_PLR-16.jpg?width=960"],"file":"Kel-Tec PLR-16.jpg","author":"DickClarkMises","license":"Public domain","licenseUrl":"","page":"https://commons.wikimedia.org/wiki/File:Kel-Tec_PLR-16.jpg"}};
+const QUESTIONS=[
+{id:'glock17',n:'Glock 17',mk:'Glock Ges.m.b.H. (Austria)',bt:'Pistol',pa:[],f:{d:'handgun',stk:'none',bore:'r',cal:'9×19mm',bl:4.49,oal:8.03,fire:'semi',a:'SEMI-AUTO ONLY',made:null},x:['PISTOL','LEGAL'],
+ jp:'ライフリングのある銃身を持ち、片手で保持・射撃するよう設計された半自動拳銃。NFAのどの類型にも当たらない、GCA（Title I）の通常のハンドガン。'},
+{id:'sw686',n:'Smith & Wesson Model 686',mk:'Smith & Wesson (USA)',bt:'Revolver',pa:[],f:{d:'handgun',stk:'none',bore:'r',cal:'.357 Magnum',bl:4,oal:9.6,fire:'manual',a:'DOUBLE-ACTION REVOLVER',made:null},x:['PISTOL','LEGAL'],
+ jp:'回転式拳銃も連邦法上は「ハンドガン」。ライフリングのある拳銃・回転式拳銃はAOWの定義から明文で除外されている。'},
+{id:'judge',n:'Taurus Judge',mk:'Taurus (Brazil)',bt:'Revolver',pa:['Laser grip'],f:{d:'handgun',stk:'none',bore:'r',cal:'.45 Colt / .410 bore shotshell',bl:3,oal:10.2,fire:'manual',a:'DOUBLE-ACTION REVOLVER',made:null},x:['PISTOL','LEGAL'],
+ jp:'.410番の散弾を撃てるが、銃身にライフリングがある。「散弾を撃つ滑腔（スムースボア）の拳銃」だけがAOWなので、これは通常の回転式拳銃。銃身が滑腔なら同じ外見でもAOWになる。'},
+{id:'ruger1022',n:'Ruger 10/22 Carbine',mk:'Sturm, Ruger & Co. (USA)',bt:'Rifle / Carbine',pa:[],f:{d:'shoulder',stk:'fixed',bore:'r',cal:'.22 LR',bl:18.5,oal:37,fire:'semi',a:'SEMI-AUTO ONLY',made:null},x:['RIFLE','LEGAL'],
+ jp:'銃身16インチ以上・全長26インチ以上の肩撃ち式半自動ライフル。NFAの対象外。'},
+{id:'garand',n:'M1 Garand',mk:'Springfield Armory (USA)',bt:'Battle Rifle',pa:[],f:{d:'shoulder',stk:'fixed',bore:'r',cal:'.30-06 Springfield',bl:24,oal:43.5,fire:'semi',a:'SEMI-AUTO ONLY',made:1944},x:['RIFLE','LEGAL'],
+ jp:'軍用の「バトルライフル」でも、半自動のみで銃身・全長が基準以上なら連邦法上は普通のライフル。軍用かどうかではなく、構造で分類される。'},
+{id:'barrett',n:'Barrett M82A1',mk:'Barrett Firearms (USA)',bt:'Sniper / Anti-materiel Rifle',pa:[],f:{d:'shoulder',stk:'fixed',bore:'r',cal:'.50 BMG',bd:0.5,bl:29,oal:57,fire:'semi',a:'SEMI-AUTO ONLY',made:null},x:['RIFLE','LEGAL'],
+ jp:'.50 BMGの銃腔径はちょうど0.50インチ。デストラクティブ・デバイスの要件は「1/2インチを超える」銃腔なので該当しない。連邦法上は通常のライフル（州法で規制する州はある）。'},
+{id:'ps90',n:'FN PS90',mk:'FN Herstal (Belgium)',bt:'Bullpup Rifle / PDW-derived carbine',pa:[],f:{d:'shoulder',stk:'fixed',bore:'r',cal:'5.7×28mm',bl:16.04,oal:26.23,fire:'semi',a:'SEMI-AUTO ONLY',made:null},x:['RIFLE','LEGAL'],
+ jp:'P90の民間向け半自動版。銃身を16.04インチに延長し、全長を26.23インチとすることで、SBRの基準（16インチ／26インチ）をわずかに上回らせている。'},
+{id:'ksg',n:'Kel-Tec KSG',mk:'Kel-Tec CNC Industries (USA)',bt:'Shotgun (bullpup)',pa:['Shell carriers','Rail'],f:{d:'shoulder',stk:'fixed',bore:'s',cal:'12 gauge',bd:0.729,bl:18.5,oal:26.1,fire:'manual',a:'PUMP-ACTION',made:null},x:['SHOTGUN','LEGAL'],
+ jp:'非常に短く見えるが、ブルパップ式のため銃身18.5インチ・全長26.1インチを確保しており、SBSの基準（18インチ／26インチ）を満たさない。通常の散弾銃。'},
+{id:'coach',n:'Stoeger Coach Gun',mk:'Stoeger Industries',bt:'Shotgun',pa:[],f:{d:'shoulder',stk:'fixed',bore:'s',cal:'12 gauge',bd:0.729,bl:20,oal:36.5,fire:'manual',a:'BREAK-ACTION, DOUBLE BARREL',made:null},x:['SHOTGUN','LEGAL'],
+ jp:'短めの水平二連だが銃身は20インチ。18インチ以上・全長26インチ以上なので通常の散弾銃。銃身を18インチ未満に切ればSBSになる。'},
+{id:'plr16',n:'Kel-Tec PLR-16',mk:'Kel-Tec CNC Industries (USA)',bt:'Pistol',pa:['Railed forend','Linear compensator'],f:{d:'handgun',stk:'none',bore:'r',cal:'5.56×45mm',bl:9.2,oal:18.5,fire:'semi',a:'SEMI-AUTO ONLY',o:'Factory-built as a handgun — never had a stock',made:null},x:['PISTOL','LEGAL'],
+ jp:'ライフル弾を使いAR-15用の弾倉が付く大型の銃でも、ストック無しの「拳銃」として製造された半自動銃は連邦法上ハンドガン。短い銃身はライフルでなければ問題にならない。ストックを付ければSBR、バーティカルフォアグリップを付ければAOWの定義に入る。'},
+{id:'stag',n:'Stag Arms Stag-6.8 (AR-15 type)',mk:'Stag Arms (USA)',bt:'Rifle',pa:['Adjustable (telescoping) stock','Rail handguard'],f:{d:'shoulder',stk:'adj',bore:'r',cal:'6.8mm SPC',bl:16,oal:35.5,fire:'semi',a:'SEMI-AUTO ONLY',made:null},x:['RIFLE','LEGAL'],
+ jp:'伸縮式ストックは連邦法の分類に影響しない。銃身16インチ以上、ストックを伸ばした状態で全長26インチ以上の半自動ライフルで、NFAの対象外。'},
+{id:'m1a1carb',n:'M1A1 Carbine (paratrooper model)',mk:'Inland Division, General Motors (USA)',bt:'Carbine',pa:['Side-folding stock'],f:{d:'shoulder',stk:'fold',bore:'r',cal:'.30 Carbine',bl:18,oal:35.5,fire:'semi',a:'SEMI-AUTO ONLY',made:1943,note:'Length with stock folded: 25.4 in'},x:['RIFLE','LEGAL'],
+ jp:'折りたたむと26インチを下回るが、銃身は18インチでSBRの要件（16インチ未満）に当たらない。全長はストックを伸ばした状態で測るのがATFの実務で、35.5インチ。'},
+{id:'bump',n:'WASR-10 with Slide Fire bump stock',mk:'Cugir (Romania) / Slide Fire Solutions (USA)',bt:'Rifle',pa:['Bump-fire stock'],f:{d:'shoulder',stk:'fixed',bore:'r',cal:'7.62×39mm',bl:16.25,oal:35,fire:'semi',a:'SEMI-AUTO ONLY',bump:true,made:null},x:['RIFLE','LEGAL'],r:['atfRepeal'],
+ jp:'最高裁はGarland v. Cargill（2024年6月14日）で、バンプストック付きの半自動ライフルは「引き金の1回の機能」で1発しか撃てないので機関銃ではないと判断した。ATFも規則の機関銃の定義からバンプストックの文言を削除している（州法で禁止する州はある）。'},
+{id:'hipower',n:'FN Browning Hi-Power "Capitan" with board stock',mk:'Fabrique Nationale (Belgium)',bt:'Pistol',pa:['Detachable wooden board stock / holster','Tangent sight'],f:{d:'handgun',stk:'det',bore:'r',cal:'9×19mm',bl:4.7,oal:24,fire:'semi',a:'SEMI-AUTO ONLY',cr:true,made:1938,note:'ATF C&R List Sec. III: LISTED — pre-war Belgian, tangent sight to 500 m, serial below 47,000, original Belgian stock'},x:['PISTOL','LEGAL'],
+ jp:'「拳銃＋ストック」は通常SBRだが、ATFは§5845(a)末文に基づき、一部の歴史的な銃を収集品としてNFAから除外している（C&RリストSection III）。戦前ベルギー製・500mタンジェントサイト・製造番号47,000未満で、オリジナルのベルギー製板型ストックを伴うハイパワーはその一つ。条件を外れる個体や現代の拳銃に同じことをすればSBRになる。'},
+{id:'flare37',n:'Bates & Dittus TBL-37 — 37 mm flare launcher',mk:'Bates & Dittus LLC (USA)',bt:'Launcher',pa:['Bipod','Weapon light'],f:{d:'launcher',stk:'fixed',bore:'s',cal:'37 mm',bd:1.46,fire:'manual',a:'SINGLE-SHOT, BREAK-OPEN',lch:{mm:37,ap:false},made:null,note:'Ammunition on hand: signal flares and smoke only'},x:['OTHER','LEGAL'],
+ jp:'銃腔は1/2インチを大きく超えるが、信号・発煙用の37mmランチャーは「武器として設計されていない装置」としてDDの定義から除かれる。ただしゴム弾・ビーンバッグなどの対人用弾と一緒に所持するとDDになる（ATF Rul. 95-3）。'},
+{id:'roni',n:'Glock pistol in CAA Micro RONI kit',mk:'Glock (Austria) / CAA (Israel)',bt:'Pistol',pa:['Micro RONI chassis','Folding shoulder stock','Red-dot sight'],f:{d:'handgun',stk:'fold',bore:'r',cal:'9×19mm',bl:4.49,oal:22.8,fire:'semi',a:'SEMI-AUTO ONLY',made:null},x:['SBR','RESTRICTED'],
+ jp:'拳銃にショルダーストックを付けると「肩から撃つように作られた武器」＝ライフルとして扱われ、銃身が16インチ未満なのでSBRになる。拳銃本体が合法でも、構成全体としてNFAの定義に入る。'},
+{id:'vector',n:'KRISS Vector SBR',mk:'KRISS USA',bt:'Carbine / SMG-style',pa:['Folding stock'],f:{d:'shoulder',stk:'fold',bore:'r',cal:'9×19mm',bl:5.5,oal:24.3,fire:'semi',a:'SEMI-AUTO ONLY',made:null},x:['SBR','RESTRICTED'],
+ jp:'半自動なので機関銃ではないが、ストック付きで銃身5.5インチ。「銃身16インチ未満のライフル」＝SBR。同じ銃でも銃身16インチのカービン版は通常のライフル。'},
+{id:'ruger2245',n:'Ruger Mark IV 22/45 Lite with suppressor',mk:'Sturm, Ruger & Co. (USA)',bt:'Pistol',pa:['Sound suppressor','Red-dot sight'],f:{d:'handgun',stk:'none',bore:'r',cal:'.22 LR',bl:4.4,oal:8.4,fire:'semi',a:'SEMI-AUTO ONLY',sup:true,made:null},x:['PISTOL','RESTRICTED'],
+ jp:'サプレッサーはそれ自体がNFA上の「firearm」。装着しても拳銃本体の分類（ハンドガン）は変わらないが、構成全体としてはNFA品を含むのでRESTRICTED。'},
+{id:'sr25',n:'Knight\'s Armament SR-25 with suppressor',mk:'Knight\'s Armament Company (USA)',bt:'DMR / Sniper Rifle',pa:['Sound suppressor','Scope','Bipod'],f:{d:'shoulder',stk:'fixed',bore:'r',cal:'7.62×51mm',bl:20,oal:39.5,fire:'semi',a:'SEMI-AUTO ONLY',sup:true,made:null},x:['RIFLE','RESTRICTED'],
+ jp:'半自動・銃身16インチ以上の通常のライフル。RESTRICTEDになる理由はライフルではなく、取り付けられたサプレッサー（NFA品）。'},
+{id:'serbu',n:'Serbu Super-Shorty',mk:'Serbu Firearms (USA), Mossberg-based',bt:'Shotgun-type',pa:['Pistol grip only','Folding fore grip'],f:{d:'pgo',stk:'none',bore:'s',cal:'12 gauge',bd:0.729,bl:6.5,oal:16.5,fire:'manual',a:'PUMP-ACTION',o:'Built on a receiver that never had a shoulder stock',made:null},x:['AOW','RESTRICTED'],
+ jp:'ストックを一度も付けたことのないピストルグリップ専用のレシーバーから作られているため、「shotgun（肩撃ち銃）」ではなくSBSにもならない。全長26インチ未満で隠匿可能な「any other weapon」。ストック付きの散弾銃を切り詰めた場合はSBSになる。'},
+{id:'ithaca',n:'Ithaca Auto & Burglar Gun, Model A',mk:'Ithaca Gun Company (USA)',bt:'Smooth-bore pistol',pa:[],f:{d:'handgun',stk:'none',bore:'s',cal:'20 gauge',bd:0.615,bl:10.1,oal:16,fire:'manual',a:'BREAK-ACTION, DOUBLE BARREL',o:'Factory-built as a pistol',made:1925},x:['AOW','RESTRICTED'],
+ jp:'工場で拳銃として作られた水平二連。散弾を撃つ滑腔銃身の拳銃は、§5845(e)が名指しするAOW。1934年のNFA制定で規制対象になった代表例。'},
+{id:'lupara',n:'Sawed-off double-barrel shotgun ("lupara")',mk:'Unknown maker — cut down by a later owner',bt:'Shotgun',pa:['Barrels cut','Stock cut to a grip'],f:{d:'shoulder',stk:'none',bore:'s',cal:'12 gauge',bd:0.729,bl:11,oal:20,fire:'manual',a:'BREAK-ACTION, DOUBLE BARREL',hist:'cut-shotgun',o:'Originally a full-length shotgun with a shoulder stock',made:null,nfrtr:'none'},x:['SBS','RESTRICTED'],xc:'PROHIBITED',
+ jp:'ストック付きの散弾銃を切り詰めた「weapon made from a shotgun」。銃身18インチ未満・全長26インチ未満なのでSBS。条文上、未登録のSBSの所持は§5861(d)違反のままだが、2026年10月9日以降ATFはSBSの登録要件を執行していないため、現行ルールセットではRESTRICTED（従来の運用ならPROHIBITED）。州法では今も違法な場合が多い。'},
+{id:'saiga12k',n:'Saiga-12K',mk:'Izhmash / Kalashnikov Concern (Russia)',bt:'Shotgun',pa:['Folding stock'],f:{d:'shoulder',stk:'fold',bore:'s',cal:'12 gauge',bd:0.729,bl:16.9,oal:35.8,fire:'semi',a:'SEMI-AUTO ONLY',made:null},x:['SBS','RESTRICTED'],
+ jp:'AKの外見だが滑腔銃身の半自動散弾銃。12Kモデルの銃身は430mm（約16.9インチ）で18インチに届かないため、米国連邦法ではSBS。'},
+{id:'striker',n:'Armsel Striker (Striker-12 / Streetsweeper type)',mk:'Armsel (South Africa)',bt:'Shotgun',pa:['12-round revolving magazine','Folding stock','Fore grip'],f:{d:'shoulder',stk:'fold',bore:'s',cal:'12 gauge',bd:0.729,bl:18,oal:37,fire:'semi',a:'SEMI-AUTO / DOUBLE-ACTION, REVOLVING CYLINDER',ns:true,made:null,nfrtr:'reg'},x:['OTHER','RESTRICTED'],
+ jp:'銃身18インチの散弾銃だが、ATF Rul. 94-2が「スポーツ用途に特に適したものとは認められない、銃腔1/2インチ超の散弾銃」としてデストラクティブ・デバイスに分類した。DDは$200課税が残るため、登録・承認の要件が今も全面適用される。'},
+{id:'m79',n:'M79 grenade launcher',mk:'Springfield Armory and contractors (USA)',bt:'Grenade launcher',pa:[],f:{d:'launcher',stk:'fixed',bore:'r',cal:'40×46mm',bd:1.57,bl:14,oal:28.8,fire:'manual',a:'SINGLE-SHOT, BREAK-OPEN',lch:{mm:40},made:null,nfrtr:'reg'},x:['OTHER','RESTRICTED'],
+ jp:'口径40mmの擲弾発射器は、銃腔1/2インチ超の武器としてデストラクティブ・デバイス。登録済みなら民間人も所持できるが、NFAの全規定が適用される。炸薬入りの擲弾は1発ごとに別のDD。'},
+{id:'mac10',n:'Ingram MAC-10 with suppressor',mk:'Military Armament Corporation (USA)',bt:'SMG',pa:['Sound suppressor','Wire stock','Strap'],f:{d:'shoulder',stk:'fold',bore:'r',cal:'.45 ACP',bl:5.75,oal:21.6,fire:'auto',a:'SELECT-FIRE: SEMI / FULL-AUTO (OPEN BOLT)',sup:true,made:1974,nfrtr:'reg'},x:['MG','RESTRICTED'],
+ jp:'フルオート射撃ができるので機関銃。ただし1986年5月19日より前に製造・登録された個体は「transferable」として民間人も所持できる。サプレッサーも別個のNFA品。'},
+{id:'m16a1',n:'Colt M16A1',mk:'Colt (USA)',bt:'Assault Rifle',pa:[],f:{d:'shoulder',stk:'fixed',bore:'r',cal:'5.56×45mm',bl:20,oal:39,fire:'auto',a:'SELECT-FIRE: SAFE / SEMI / AUTO',made:1971,nfrtr:'reg'},x:['MG','RESTRICTED'],
+ jp:'セレクトファイアの機関銃だが、1986年5月19日より前に適法に登録されていた個体は譲渡可能。同じ系統のM4（1986年以降の製造）との違いは構造ではなく、製造・登録の時期。'},
+{id:'m4',n:'Colt M4 Carbine',mk:'Colt (USA)',bt:'Assault Rifle / Carbine',pa:['Vertical fore grip','Rail system','M68 red-dot sight','Adjustable stock'],f:{d:'shoulder',stk:'adj',bore:'r',cal:'5.56×45mm',bl:14.5,oal:33,fire:'auto',a:'SELECT-FIRE: SAFE / SEMI / 3-ROUND BURST',vfg:true,made:2006},x:['MG','PROHIBITED'],
+ jp:'3点バーストも「引き金の1回の機能で2発以上」なので機関銃。1986年5月19日以降に製造された機関銃は§922(o)により民間人の所持が禁止されている。銃身14.5インチだが、機関銃である以上SBRかどうかは問題にならない。'},
+{id:'m4m203',n:'M4 Carbine with M203 grenade launcher',mk:'Colt (USA)',bt:'Assault Rifle',pa:['M203 40 mm underbarrel launcher','Optic','Adjustable stock'],f:{d:'shoulder',stk:'adj',bore:'r',cal:'5.56×45mm',bl:14.5,oal:33,fire:'auto',a:'SELECT-FIRE: SAFE / SEMI / 3-ROUND BURST',lch:{mm:40},made:2004},x:['MG','PROHIBITED'],
+ jp:'本体は1986年以降に製造された機関銃でPROHIBITED。さらに40mmのM203はそれ自体がデストラクティブ・デバイスで、NFA品を2つ含む構成。'},
+{id:'p90',n:'FN P90',mk:'FN Herstal (Belgium)',bt:'PDW (bullpup)',pa:['Integrated optical sight'],f:{d:'shoulder',stk:'fixed',bore:'r',cal:'5.7×28mm',bl:10.4,oal:19.9,fire:'auto',a:'SELECT-FIRE: SAFE / SEMI / AUTO',made:2005},x:['MG','PROHIBITED'],
+ jp:'セレクトファイアのPDW＝機関銃。P90は1990年登場で、すべてが1986年5月19日より後の製造。民間向けは銃身を延長した半自動のPS90で、こちらは通常のライフル。'},
+{id:'glock18',n:'Glock 18C',mk:'Glock Ges.m.b.H. (Austria)',bt:'Machine pistol',pa:['Slide-mounted fire selector','Compensated barrel'],f:{d:'handgun',stk:'none',bore:'r',cal:'9×19mm',bl:4.49,oal:8.03,fire:'auto',a:'SELECT-FIRE: SEMI / FULL-AUTO',made:1998},x:['MG','PROHIBITED'],
+ jp:'Glock 17とほぼ同じ外見だが、スライド後部のセレクターでフルオート射撃ができる機関銃。1986年以降の製造なので民間人は所持できない。'},
+{id:'switches',n:'Machine-gun conversion devices ("Glock switches", "swift links")',mk:'Privately made',bt:'Parts — no host firearm',pa:[],f:{d:'parts',cal:'—',o:'Parts designed solely to convert a semi-auto pistol / rifle to automatic fire',a:'—',made:2023,nfrtr:'none'},x:['MG','PROHIBITED'],
+ jp:'§5845(b)は「武器を機関銃に改造するためだけに設計・意図された部品」そのものを機関銃と定義する。銃本体が無く、小さな部品だけでも機関銃として扱われ、1986年以降に作られた未登録品は所持できない。'},
+{id:'m249',n:'FN M249 Para',mk:'FN America (USA)',bt:'Light Machine Gun',pa:['ACOG optic','Collapsible stock','Bipod'],f:{d:'shoulder',stk:'adj',bore:'r',cal:'5.56×45mm',bl:13.7,oal:35,fire:'auto',a:'FULL-AUTO ONLY, BELT-FED',made:2008},x:['MG','PROHIBITED'],
+ jp:'ベルト給弾のフルオート専用火器で、典型的な機関銃。1986年5月19日以降の製造なので、政府機関とその権限の下での所持に限られる。'},
+{id:'aa12',n:'AA-12 (Auto Assault-12)',mk:'Military Police Systems (USA)',bt:'Shotgun',pa:['Box magazine'],f:{d:'shoulder',stk:'fixed',bore:'s',cal:'12 gauge',bd:0.729,bl:18,oal:38,fire:'auto',a:'FULL-AUTO',made:2007},x:['MG','PROHIBITED'],
+ jp:'散弾銃でも、引き金を引き続けて連射できるなら機関銃。機関銃の定義は口径や弾の種類を問わない。「Shotgun」ではなく「Machine Gun」が正解。'},
+{id:'mp5k',n:'Heckler & Koch MP5K-PDW',mk:'Heckler & Koch (Germany)',bt:'SMG / PDW',pa:['Folding stock','Vertical fore grip'],f:{d:'shoulder',stk:'fold',bore:'r',cal:'9×19mm',bl:5.5,oal:23.75,fire:'auto',a:'SELECT-FIRE: SAFE / SEMI / AUTO',vfg:true,made:1995},x:['MG','PROHIBITED'],
+ jp:'「短い銃身＋ストック＋フォアグリップ」という見た目だが、セレクトファイアなのでSBRやAOWではなく機関銃。MP5K-PDWは1991年登場で、すべて1986年より後の製造。'},
+{id:'b93r',n:'Beretta 93R',mk:'Beretta (Italy)',bt:'Machine pistol',pa:['Folding vertical fore grip','Extended magazine','Compensated barrel'],f:{d:'handgun',stk:'none',bore:'r',cal:'9×19mm',bl:6.1,oal:9.4,fire:'auto',a:'SELECT-FIRE: SEMI / 3-ROUND BURST',vfg:true,made:1989},x:['MG','PROHIBITED'],r:['vfg2006'],
+ jp:'半自動の拳銃にバーティカルフォアグリップを付けるだけでも、ATFの解釈では「片手で撃つ設計」でなくなりAOWになる（2006年5月4日オープンレター）。この銃はさらに3点バースト機構を持つので機関銃。'},
+{id:'aps',n:'Stechkin APS with holster-stock',mk:'Soviet state arsenals (USSR)',bt:'Machine pistol',pa:['Detachable wooden holster-stock'],f:{d:'handgun',stk:'det',bore:'r',cal:'9×18mm Makarov',bl:5.5,oal:21.3,fire:'auto',a:'SELECT-FIRE: SEMI / FULL-AUTO',made:1955,nfrtr:'none'},x:['MG','PROHIBITED'],
+ jp:'見た目は「拳銃＋ストック」だが、セレクトファイアなのでSBRではなく機関銃。製造は1986年より前でも、NFRTRに登録が無ければ違法で、後から登録する手段も無い。'},
+{id:'mp40',n:'MP 40',mk:'Erma Werke (Germany)',bt:'SMG',pa:['Under-folding stock'],f:{d:'shoulder',stk:'fold',bore:'r',cal:'9×19mm',bl:9.9,oal:32.8,fire:'auto',a:'FULL-AUTO ONLY (OPEN BOLT)',made:1943,nfrtr:'none',note:'Unregistered wartime souvenir'},x:['MG','PROHIBITED'],
+ jp:'1943年製でも、「1986年より前の製造」だけでは足りない。1986年5月19日より前に適法に登録されていた機関銃だけが譲渡可能で、未登録の戦利品は所持できない。'},
+{id:'m14',n:'M14 rifle',mk:'Springfield Armory / H&R / Winchester / TRW (USA)',bt:'Battle Rifle',pa:['Selector lock fitted'],f:{d:'shoulder',stk:'fixed',bore:'r',cal:'7.62×51mm',bl:22,oal:44.3,fire:'auto',a:'DESIGNED FOR SELECT-FIRE — SELECTOR LOCKED TO SEMI',made:1962,nfrtr:'none'},x:['MG','PROHIBITED'],
+ jp:'セレクターロックで半自動に固定されていても、自動射撃するよう「設計された」武器や、容易に復元できる武器は機関銃（§5845(b)）。同じ外見の民間向け半自動銃（Springfield Armory M1A）は通常のライフル。'},
+{id:'rpg7',n:'RPG-7 launcher with PG-7 rocket',mk:'Bazalt (USSR / Russia)',bt:'Rocket launcher',pa:['Optical sight','PG-7 rocket'],f:{d:'launcher',stk:'none',bore:'s',cal:'40 mm launch tube',bd:1.57,bl:37.4,oal:37.4,fire:'manual',a:'SINGLE-SHOT, MUZZLE-LOADED ROCKET',lch:{mm:40},made:null,nfrtr:'none'},x:['OTHER','PROHIBITED'],
+ jp:'口径40mmのロケットランチャーはデストラクティブ・デバイス。DDはSBRやサプレッサーと違ってNFAが今も全面適用されるため、未登録品の所持は違法。炸薬入りのロケットも別個のDD。'},
+{id:'akm',n:'AK-pattern rifle (AKM type)',mk:'Unknown — many makers produce select-fire and semi-auto versions',bt:'Assault Rifle or semi-auto clone',pa:[],f:{d:'shoulder',stk:'fixed',bore:'r',cal:'7.62×39mm',bl:16.3,oal:34.6,fire:null,a:null,made:null},x:[null,'INSUFFICIENT'],
+ jp:'外見が同じでも、セレクトファイアのAKMなら機関銃、半自動のみの民間向けクローンなら通常のライフル。発射機構を確認しない限り、分類も法的地位も決められない。'},
+{id:'m4gery',n:'Bushmaster XM15-E2S, M4-type carbine',mk:'Bushmaster Firearms (USA)',bt:'Carbine',pa:['Adjustable stock'],f:{d:'shoulder',stk:'adj',bore:'r',cal:'5.56×45mm',bl:null,oal:33,fire:'semi',a:'SEMI-AUTO ONLY',made:null,note:'M4-pattern uppers exist with barrels both under and over 16 in'},x:[null,'INSUFFICIENT'],
+ jp:'半自動なので機関銃ではない。しかしM4型カービンには銃身16インチ以上のものと16インチ未満のものがあり、写真では区別できない。16インチ以上なら通常のライフル、未満ならSBR。銃身長を測らなければ判定できない。'},
+{id:'uzi',n:'IMI Uzi submachine gun',mk:'Israel Military Industries',bt:'SMG',pa:['Folding metal stock'],f:{d:'shoulder',stk:'fold',bore:'r',cal:'9×19mm',bl:10.2,oal:25.6,fire:'auto',a:'SELECT-FIRE: SAFE / SEMI / AUTO (OPEN BOLT)',made:null,nfrtr:null},x:['MG','INSUFFICIENT'],
+ jp:'機関銃であることは確定（カテゴリーはMachine Gun）。しかし製造・登録が1986年5月19日より前か後かが分からないので、譲渡可能（RESTRICTED）か禁止（PROHIBITED）かを決められない。'},
+{id:'mareleg',n:'"Mare\'s Leg" lever-action (Rossi Ranch Hand type)',mk:'Unknown — factory-built or cut down',bt:'Lever-action',pa:['Large loop lever'],f:{d:'handgun',stk:'none',bore:'r',cal:'.45 Colt',bl:12,oal:24,fire:'manual',a:'LEVER-ACTION',hist:null,made:null},x:[null,'INSUFFICIENT'],
+ jp:'最初から拳銃として製造されたもの（Rossi Ranch Handなど）は通常のハンドガン。ライフルを切り詰めて同じ形にしたものは「weapon made from a rifle」でSBR。外見は同じなので、製造履歴が分からなければ判定できない。'}
+];
+
+/* 5. RUNTIME: storage · audio · verdict animations · game loop ---------- */
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const pad=(n,l)=>String(n).padStart(l,'0');
+const stLabel=s=>s==='INSUFFICIENT'?'INSUFFICIENT INFORMATION':s;
+const KEY='atf-legal-or-illegal.v1';
+const DB={set:{sound:true,rf:false,skip:false,rules:'current'},best:{},log:[],seen:{},last:null};
+(function(){try{const s=JSON.parse(localStorage.getItem(KEY)||'null');
+  if(s){Object.assign(DB.set,s.set||{});DB.best=s.best||{};DB.log=s.log||[];DB.seen=s.seen||{};DB.last=s.last||null}
+  else if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)DB.set.rf=true}catch(e){}})();
+if(!RULESETS[DB.set.rules])DB.set.rules='current';
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}};
+const RULES=()=>RULESETS[DB.set.rules];
+const judge=q=>{const k='_'+DB.set.rules;return q[k]||(q[k]=classify(q.f,RULES()))};
+// Data self-test: every question must reproduce its expected answer under every ruleset, and must have an image entry.
+const SELFTEST=(()=>{let ok=0;const bad=[];for(const k in RULESETS)for(const q of QUESTIONS){const j=classify(q.f,RULESETS[k]),es=k==='classic'&&q.xc?q.xc:q.x[1];
+  if(j.cat===q.x[0]&&j.status===es&&IMAGES[q.id])ok++;else bad.push(k+':'+q.id+' → '+j.cat+'/'+j.status)}
+  if(bad.length)console.warn('SELF-TEST FAILURES',bad);return{ok,total:ok+bad.length,bad}})();
+
+/* ---- audio: external file if registered in SOUND_FILES, otherwise WebAudio synth, otherwise silence ---- */
+const Snd={ctx:null,out:null,live:[],aud:[],bad:{},
+  ensure(){if(!this.ctx){const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;
+      try{this.ctx=new A();this.out=this.ctx.createGain();this.out.gain.value=.5;this.out.connect(this.ctx.destination)}catch(e){this.ctx=null;return null}}
+    if(this.ctx.state==='suspended')this.ctx.resume().catch(()=>{});return this.ctx},
+  keep(n){this.live.push(n);n.onended=()=>{const i=this.live.indexOf(n);if(i>=0)this.live.splice(i,1)}},
+  tone(type,f0,f1,at,dur,g){const c=this.ctx,o=c.createOscillator(),v=c.createGain(),t=c.currentTime+at;o.type=type;o.frequency.setValueAtTime(f0,t);
+    if(f1!==f0)o.frequency.exponentialRampToValueAtTime(Math.max(1,f1),t+dur);
+    v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(g,t+.012);v.gain.exponentialRampToValueAtTime(.0001,t+dur);
+    o.connect(v);v.connect(this.out);o.start(t);o.stop(t+dur+.05);this.keep(o)},
+  noise(at,dur,g,lp){const c=this.ctx,n=Math.max(1,c.sampleRate*dur|0),b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;
+    const s=c.createBufferSource(),f=c.createBiquadFilter(),v=c.createGain(),t=c.currentTime+at;s.buffer=b;f.type='lowpass';f.frequency.value=lp;
+    v.gain.setValueAtTime(g,t);v.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(f);f.connect(v);v.connect(this.out);s.start(t);this.keep(s)},
+  stopAll(){this.live.splice(0).forEach(n=>{try{n.onended=null;n.stop()}catch(e){}});this.aud.splice(0).forEach(a=>{try{a.pause()}catch(e){}})},
+  synth(name){if(!this.ensure())return;try{SYN[name]&&SYN[name](this)}catch(e){}},
+  play(name){if(!DB.set.sound)return;const src=SOUND_FILES[name];
+    if(src&&!this.bad[name]){try{const a=new Audio(src),fb=()=>{if(!this.bad[name]){this.bad[name]=1;this.synth(name)}};a.volume=.8;a.onerror=fb;const p=a.play();if(p&&p.catch)p.catch(fb);this.aud.push(a);return}catch(e){this.bad[name]=1}}
+    this.synth(name)}
+};
+const SYN={
+  ui:s=>s.tone('square',740,740,0,.05,.07),
+  select:s=>{s.tone('square',620,620,0,.05,.07);s.tone('square',930,930,.05,.07,.07)},
+  stamp:s=>{s.noise(0,.22,.8,700);s.tone('sine',150,38,0,.3,.9)},
+  scan:s=>{for(let i=0;i<7;i++)s.tone('sine',640+i*170,700+i*170,i*.085,.08,.11)},
+  ok:s=>[523,659,784,1047].forEach((f,i)=>s.tone('triangle',f,f,i*.09,.24,.2)),
+  wrong:s=>{s.tone('sawtooth',220,70,0,.5,.28);s.tone('square',110,55,0,.5,.14)},
+  alarm:s=>{for(let i=0;i<4;i++)s.tone('square',i%2?660:880,i%2?660:880,i*.17,.15,.12)},
+  siren:s=>{for(let i=0;i<4;i++){s.tone('sawtooth',520,1250,i*.9,.45,.12);s.tone('sawtooth',1250,520,i*.9+.45,.45,.12)}},
+  knock:s=>[0,.17,.34].forEach(t=>{s.noise(t,.09,.95,260);s.tone('sine',115,60,t,.12,.95)})
+};
+
+/* ---- verdict animations (CSS classes + async timeline; every wait is cancellable by SKIP) ---- */
+const FX={el:$('#fx'),mid:$('#fxMid'),dead:false,w:[],
+  sleep(ms){return new Promise(r=>{if(this.dead)return r();const t=setTimeout(r,ms);this.w.push(()=>{clearTimeout(t);r()})})},
+  skip(){if(this.el.hidden)return;this.dead=true;this.w.splice(0).forEach(f=>f());Snd.stopAll()},
+  cls(){if(!this.dead)this.el.className=[].join.call(arguments,' ')},
+  add(c){this.dead||this.el.classList.add(c)},
+  clear(){this.mid.innerHTML=''},
+  put(tag,cls,html){if(this.dead)return null;const e=document.createElement(tag);e.className=cls;e.innerHTML=html;this.mid.appendChild(e);return e},
+  shake(){if(this.dead)return;[$('#app'),this.mid].forEach(x=>{x.classList.remove('shake');void x.offsetWidth;x.classList.add('shake')})},
+  stamp(txt,sm){const e=this.put('div','stamp'+(sm?' sm':''),txt);if(!e)return;void e.offsetWidth;e.classList.add('in');this.snd('stamp');this.shake()},
+  line(txt,c){if(this.dead)return;const l=this.mid.querySelector('.lines:last-child')||this.put('div','lines','');const p=document.createElement('p');p.className=c||'';p.textContent=txt;l.appendChild(p)},
+  snd(n){this.dead||Snd.play(n)},
+  top(t){$('#fxTop').textContent=t},
+  async run(fn){this.dead=false;this.w=[];this.clear();this.top('');this.el.className='';this.el.hidden=false;document.body.style.overflow='hidden';
+    try{await fn()}finally{this.el.hidden=true;this.el.className='';this.clear();document.body.style.overflow='';$('#app').classList.remove('shake');if(this.dead)Snd.stopAll()}}
+};
+$('#fxBar').textContent='⚠ FEDERAL FIREARMS VIOLATION ⚠ UNAUTHORIZED CONFIGURATION ⚠ THIS IS A PARODY '.repeat(8);
+async function fxWrong(j){FX.cls('t-wrong','glow');FX.stamp('WRONG ANSWER',1);FX.snd('wrong');await FX.sleep(650);
+  FX.line('CORRECT ANSWER','s');FX.line((j.cat?CATNAME[j.cat].toUpperCase():'ANY CATEGORY')+'  //  '+stLabel(j.status),'c');await FX.sleep(1600);FX.clear()}
+async function fxLegal(ok,pts){FX.cls('t-legal','scan','glow');FX.snd('scan');await FX.sleep(700);FX.stamp('LEGAL');await FX.sleep(520);
+  FX.line('CLEARED','c');await FX.sleep(320);FX.line('COMPLIANT','c');await FX.sleep(300);
+  if(ok){FX.snd('ok');FX.line('INSPECTION COMPLETE  +'+pts,'s')}else FX.line('NO NFA ITEM IN THIS CONFIGURATION','s');await FX.sleep(1200)}
+async function fxRestricted(j){FX.cls('t-restricted','pulse');FX.snd('alarm');await FX.sleep(380);FX.stamp('RESTRICTED',1);await FX.sleep(650);
+  FX.line('NFA REVIEW REQUIRED','w');FX.snd('alarm');await FX.sleep(700);FX.line('ADDITIONAL VERIFICATION REQUIRED','w');await FX.sleep(600);
+  FX.line(j.nfa.join('  +  '),'s');await FX.sleep(1600)}
+async function fxProhibited(){
+  /* PHASE 1 — detection */ FX.cls('t-prohibited','black');await FX.sleep(340);FX.cls('t-prohibited','flash');FX.snd('siren');await FX.sleep(380);FX.stamp('ILLEGAL');await FX.sleep(1500);
+  /* PHASE 2 — warning   */ FX.add('bar');for(const s of['UNAUTHORIZED CONFIGURATION DETECTED','FEDERAL FIREARMS VIOLATION','ALERTING ATF...']){FX.line(s,'c');FX.snd('alarm');await FX.sleep(880)}await FX.sleep(300);
+  /* PHASE 3 — arrival   */ FX.clear();FX.cls('t-prohibited','police','bar');FX.snd('siren');FX.put('div','atf','ATF');await FX.sleep(950);FX.line('ATF HAS BEEN NOTIFIED');await FX.sleep(900);
+  FX.snd('knock');FX.shake();await FX.sleep(760);FX.snd('knock');FX.shake();await FX.sleep(680);
+  FX.put('div','knock','KNOCK KNOCK. ATF OPEN UP!');FX.snd('stamp');FX.shake();await FX.sleep(2200)}
+async function fxInsuff(j){FX.cls('t-insuff','scan','glow');FX.snd('scan');await FX.sleep(900);FX.snd('scan');await FX.sleep(450);FX.stamp('INSUFFICIENT<br>INFORMATION',1);await FX.sleep(700);
+  FX.line('VISUAL IDENTIFICATION IS NOT ENOUGH','c');await FX.sleep(550);j.missing.slice(0,3).forEach(m=>FX.line('MISSING: '+m,'s'));await FX.sleep(2200)}
+// Order matters: correctness is judged BEFORE this is called; the animation always follows the CORRECT legal status.
+async function playFx(ok,j,pts){
+  if(DB.set.skip){Snd.play(ok?'ok':'wrong');return}
+  await FX.run(async()=>{
+    if(!ok){await fxWrong(j);if(FX.dead)return;FX.top('✘ YOUR ANSWER WAS WRONG — ACTUAL STATUS:')}else FX.top('✔ CORRECT ANSWER  +'+pts);
+    await({LEGAL:()=>fxLegal(ok,pts),RESTRICTED:()=>fxRestricted(j),PROHIBITED:fxProhibited,INSUFFICIENT:()=>fxInsuff(j)})[j.status]()})}
+
+/* ---- game ---- */
+const G={mode:'NORMAL',phase:'menu',hist:[]};
+const PLACEHOLDER='<svg viewBox="0 0 300 120" fill="none" stroke="currentColor" stroke-width="3"><path d="M8 44h196l8-12h56v20h24v14h-24v8H150l-10 14h-34l6-14H70l-14 38H24l12-38H8z"/></svg><b>IMAGE UNAVAILABLE</b><span>ANSWER FROM THE CASE FILE · OR REGISTER A URL IN IMAGE_OVERRIDES</span>';
+const STK={none:'NONE',fixed:'FIXED',fold:'FOLDING',adj:'ADJUSTABLE (TELESCOPING)',det:'DETACHABLE — FITTED',brace:'STABILIZING BRACE'};
+function show(id){['sStart','sGame','sEnd'].forEach(s=>$('#'+s).hidden=s!==id);window.scrollTo(0,0)}
+const imgUrls=q=>[IMAGE_OVERRIDES[q.id]].concat((IMAGES[q.id]||{}).urls||[]).filter(Boolean);
+let imgTok=0;
+function loadImg(q){const img=$('#gImg'),ph=$('#gPh'),urls=imgUrls(q),tok=++imgTok;let k=0,timer;
+  img.style.visibility='hidden';ph.hidden=false;ph.innerHTML='<span>ACQUIRING IMAGE…</span>';
+  const fail=()=>{if(tok!==imgTok)return;clearTimeout(timer);k++;next()};
+  const next=()=>{if(k>=urls.length){img.onload=img.onerror=null;img.removeAttribute('src');ph.innerHTML=PLACEHOLDER;return}
+    timer=setTimeout(fail,12000);img.onload=()=>{if(tok!==imgTok)return;clearTimeout(timer);img.style.visibility='visible';ph.hidden=true};img.onerror=fail;img.src=urls[k]};
+  next()}
+function caseRows(f){const U=['UNKNOWN'],v=(x,fn,u)=>x===undefined?'—':x===null?[u||'UNKNOWN']:fn(x),att=[];
+  if(f.vfg)att.push('VERTICAL FORE GRIP');if(f.sup)att.push('SOUND SUPPRESSOR');if(f.bump)att.push('BUMP-FIRE STOCK');if(f.lch&&f.d!=='launcher')att.push((f.lch.mm?f.lch.mm+' mm ':'')+'UNDERBARREL LAUNCHER');
+  const build=f.hist===null?U:f.o||{handgun:'Built as a handgun',shoulder:'Built as a shoulder-fired long gun',pgo:'Pistol grip only — never had a stock',launcher:'Launcher',parts:'Loose parts'}[f.d];
+  return[['BUILD',build],['BORE / CALIBER',f.bore?(f.bore==='s'?'SMOOTH':'RIFLED')+' · '+f.cal+(f.bd?' · bore '+f.bd+' in':''):f.cal||'—'],
+    ['BARREL',v(f.bl,x=>x+' in','NOT MEASURED')],['OVERALL LENGTH',v(f.oal,x=>x+' in'+(/fold|adj|det/.test(f.stk)?' (stock extended)':''))],
+    ['SHOULDER STOCK',f.stk?STK[f.stk]:'—'],['FIRE CONTROL',f.a===null?['NOT EXAMINED']:f.a||'—'],['ATTACHMENTS',att.join(', ')||'NONE'],
+    ['MFG YEAR',v(f.made,x=>x)],['NFRTR RECORD',f.nfrtr==='reg'?'REGISTERED':f.nfrtr==='none'?'NO RECORD FOUND':['NOT CHECKED']]].concat(f.note?[['NOTE',f.note]]:[])}
+function buildDeck(mode){const all=shuffle(QUESTIONS.slice());if(mode!=='NORMAL')return all;
+  all.sort((a,b)=>(DB.seen[a.id]||0)-(DB.seen[b.id]||0));               // least-seen first → different guns every run
+  const want={LEGAL:3,RESTRICTED:3,PROHIBITED:3,INSUFFICIENT:1},d=[];
+  for(const q of all){const s=judge(q).status;if(want[s]>0){want[s]--;d.push(q)}}
+  for(const q of all){if(d.length>=10)break;if(!d.includes(q))d.push(q)}
+  return shuffle(d.slice(0,10))}
+function start(mode){Snd.ensure();Object.assign(G,{mode,deck:buildDeck(mode),i:0,n:0,score:0,streak:0,maxStreak:0,hist:[],over:false});
+  $('#hud').hidden=false;$('#bQuit').hidden=false;$('#hMode').textContent=mode;$('#hSv').textContent='SCORE: 0000';show('sGame');renderQ()}
+function hud(){$('#hQ').textContent='QUESTION '+pad(G.n+1,2)+' / '+(G.mode==='ENDLESS'?'∞':pad(G.deck.length,2));$('#hCombo').textContent=G.streak>1?'COMBO ×'+G.streak:''}
+function renderQ(){const q=G.q=G.deck[G.i],im=IMAGES[q.id];G.pick={cat:null,st:null};G.phase='ask';
+  $('#gReveal').hidden=true;$('#gReveal').innerHTML='';$('#gControls').hidden=false;$('#gPlate').hidden=true;
+  $('#gTag').textContent='SUBJECT #'+((Math.random()*9000|0)+1000)+' · UNCLASSIFIED';
+  loadImg(q);$('#gCase').innerHTML=caseRows(q.f).map(r=>'<div><dt>'+r[0]+'</dt><dd'+(Array.isArray(r[1])?' class="unk">'+esc(r[1][0]):'>'+esc(r[1]))+'</dd></div>').join('');
+  $$('#gCats button,#gStats button').forEach(b=>{b.setAttribute('aria-pressed','false');b.disabled=false});$('#bAnswer').disabled=true;hud();
+  $('#gCredit').textContent=im?'PHOTO: '+im.author+' · '+im.license+' · via Wikimedia Commons (source link appears after you answer)':'';
+  const nx=G.deck[G.i+1];if(nx&&imgUrls(nx)[0]){const p=new Image();p.referrerPolicy='no-referrer';p.src=imgUrls(nx)[0]}window.scrollTo(0,0)}
+function pick(kind,val){if(G.phase!=='ask')return;G.pick[kind]=val;Snd.play('select');
+  $$(kind==='cat'?'#gCats button':'#gStats button').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.c||b.dataset.s)===val)));
+  $('#bAnswer').disabled=!(G.pick.cat&&G.pick.st)}
+function countUp(a,b){const t0=performance.now(),f=t=>{const k=Math.min(1,(t-t0)/650);$('#hSv').textContent='SCORE: '+pad(Math.round(a+(b-a)*k),4);if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
+async function submit(){if(G.phase!=='ask'||!G.pick.cat||!G.pick.st)return;G.phase='fx';
+  $$('#gCats button,#gStats button').forEach(b=>b.disabled=true);$('#bAnswer').disabled=true;
+  // 1) judge first …
+  const q=G.q,j=judge(q),catOK=j.cat==null||j.cat===G.pick.cat||(q.alt||[]).includes(G.pick.cat),stOK=j.status===G.pick.st,ok=catOK&&stOK;
+  let pts=0,bonus=0;if(ok){G.streak++;G.maxStreak=Math.max(G.maxStreak,G.streak);bonus=Math.min(100,20*(G.streak-1));pts=100+bonus}else{G.streak=0;if(G.mode==='ENDLESS')G.over=true}
+  G.hist.push({id:q.id,n:q.n,pc:G.pick.cat,ps:G.pick.st,cc:j.cat,cs:j.status,ok,pts});DB.seen[q.id]=(DB.seen[q.id]||0)+1;save();
+  // 2) … then play the animation that belongs to the correct legal status
+  await playFx(ok,j,pts);
+  const from=G.score;G.score+=pts;countUp(from,G.score);hud();
+  if(pts){const s=document.createElement('span');s.className='pop';s.textContent='+'+pts;$('#hScore').appendChild(s);setTimeout(()=>s.remove(),1200)}
+  reveal(q,j,ok,catOK,stOK,pts,bonus)}
+const refLi=id=>{const c=CITES[id];return c?'<li><a href="'+esc(c.u)+'" target="_blank" rel="noopener">'+esc(c.t)+'</a><br><small>'+esc(c.u)+' — checked '+c.v+(c.p?' · PARTIAL: '+esc(c.p):'')+'</small></li>':''};
+function reveal(q,j,ok,catOK,stOK,pts,bonus){G.phase='reveal';const im=IMAGES[q.id],last=G.mode!=='ENDLESS'&&G.i>=G.deck.length-1,open=G.mode==='TRAINING'?' open':'';
+  const chip=s=>'<span class="chip '+s+'">'+stLabel(s)+'</span>',cn=c=>c?CATNAME[c].toUpperCase():'UNDETERMINED — any category accepted',mk=(b,t)=>'<span class="'+(b?'ok':'ng')+'">'+(b?'✔ ':'✘ ')+esc(t)+'</span>';
+  $('#gControls').hidden=true;$('#gPlate').textContent=q.n;$('#gPlate').hidden=false;
+  if(im)$('#gCredit').innerHTML='PHOTO: '+esc(im.author)+' · <a href="'+esc(im.licenseUrl||im.page)+'" target="_blank" rel="noopener">'+esc(im.license)+'</a> · <a href="'+esc(im.page)+'" target="_blank" rel="noopener">'+esc(im.file)+'</a> · Wikimedia Commons · shown resized, otherwise unmodified';
+  const rows=[['FIREARM',esc(q.n)],['MANUFACTURER',esc(q.mk)],['BASE TYPE',esc(q.bt)],['CATEGORY (STEP 1)',esc(cn(j.cat))],['CUSTOM PARTS / ATTACHMENTS',esc(q.pa.length?q.pa.join(', '):'None')],
+    ['ATF / FEDERAL CLASSIFICATION',esc(j.cls)+(j.nfa.length?'<br><small>NFA items in this configuration: '+esc(j.nfa.join(' + '))+'</small>':'')],['STATUS',chip(j.status)+' <small>ruleset '+esc(RULES().id)+' · checked '+VERIFIED+'</small>']];
+  let h='<div class="banner '+(ok?'ok':'ng')+'">'+(ok?'✔ CORRECT':'✘ WRONG ANSWER')+'<small>'+(ok?'+'+pts+' pts'+(bonus?' = 100 + combo bonus '+bonus+' (streak ×'+G.streak+')':''):'+0 pts · streak reset'+(G.over?' · run over':''))+'</small></div>'
+   +'<div class="cmp"><div><small>YOUR ANSWER</small>'+mk(catOK,CATNAME[G.pick.cat].toUpperCase())+' &nbsp; '+mk(stOK,stLabel(G.pick.st))+'</div><div><small>CORRECT ANSWER</small>'+esc(cn(j.cat))+' &nbsp; '+chip(j.status)+'</div></div>'
+   +'<div class="scroll"><table class="rec">'+rows.map(r=>'<tr><th>'+r[0]+'</th><td>'+r[1]+'</td></tr>').join('')+'</table></div>';
+  if(j.status==='INSUFFICIENT')h+='<div class="box I"><h4>INSUFFICIENT INFORMATION — WHAT IS MISSING / 不足している情報</h4><ul>'+j.missing.map(m=>'<li>'+esc(m)+'</li>').join('')+'</ul>VISUAL IDENTIFICATION IS NOT ENOUGH. これらの事実が分かるまで、LEGAL / RESTRICTED / PROHIBITED のいずれとも判定できません。</div>';
+  h+='<div class="box"><h4>EXPLANATION / 判定理由</h4>'+esc(q.jp)+'</div>';
+  if(j.conds.length)h+='<div class="box '+j.status[0]+'"><h4>LEGAL CONDITIONS / 法的条件（'+esc(RULES().id)+'）</h4><ul>'+j.conds.map(c=>'<li>'+esc(c)+'</li>').join('')+'</ul></div>';
+  const refs=j.refs.concat((q.r||[]).filter(r=>!j.refs.includes(r)));
+  h+='<details'+open+'><summary>DECISION TRACE — HOW THE RULE ENGINE REACHED THIS</summary><div><ol>'+j.trace.map(x=>'<li>'+esc(x[0])+'</li>').join('')+'</ol></div></details>'
+   +'<details'+open+'><summary>REFERENCES ('+refs.length+') — URL · DATE CHECKED</summary><div><ol class="refs">'+refs.map(refLi).join('')+'</ol></div></details>'
+   +'<button class="big" id="bNext">'+(G.over||last?'VIEW RESULTS':'NEXT QUESTION')+'</button>';
+  const r=$('#gReveal');r.innerHTML=h;r.hidden=false;$('#bNext').onclick=()=>{Snd.play('ui');next()};
+  if(window.innerWidth<780)r.scrollIntoView({behavior:DB.set.rf?'auto':'smooth',block:'start'})}
+function next(){if(G.phase!=='reveal')return;const last=G.mode!=='ENDLESS'&&G.i>=G.deck.length-1;if(G.over||last)return finish();
+  G.i++;G.n++;if(G.i>=G.deck.length){const prev=G.q;do{G.deck=shuffle(QUESTIONS.slice())}while(G.deck[0]===prev&&QUESTIONS.length>1);G.i=0}renderQ()}
+function finish(){const n=G.hist.length,c=G.hist.filter(h=>h.ok).length,acc=n?Math.round(c/n*100):0,b=DB.best[G.mode];G.phase='end';imgTok++;
+  $('#hud').hidden=true;$('#bQuit').hidden=true;if(!n){renderStart();return show('sStart')}
+  const rec={mode:G.mode,score:G.score,acc,c,n,combo:G.maxStreak,date:(d=>d.getFullYear()+'-'+pad(d.getMonth()+1,2)+'-'+pad(d.getDate(),2)+' '+pad(d.getHours(),2)+':'+pad(d.getMinutes(),2))(new Date()),rules:RULES().id};
+  const isBest=!b||G.score>b.score;if(isBest)DB.best[G.mode]=rec;DB.log.unshift(rec);DB.log=DB.log.slice(0,8);DB.last={rec,hist:G.hist};save();
+  const rank=acc>=90?'SOT / CLASS 3 EXAMINER':acc>=70?'FFL COMPLIANCE OFFICER':acc>=50?'RANGE REGULAR':acc>=30?'SELF-PROCLAIMED GUN COUNTER EXPERT':'PROBABLE CAUSE';
+  const cn=c=>c?CATNAME[c]:'any';
+  $('#sEnd').innerHTML='<div class="lbl">FINAL REPORT — '+G.mode+(G.mode==='ENDLESS'?' · RUN ENDED AT QUESTION '+n:'')+'</div>'
+   +'<div class="score"><div><b>'+pad(G.score,4)+'</b><small>FINAL SCORE'+(isBest?' · NEW BEST':'')+'</small></div><div><b>'+acc+'%</b><small>ACCURACY</small></div><div><b>'+c+' / '+n+'</b><small>CORRECT / QUESTIONS</small></div><div><b>×'+G.maxStreak+'</b><small>BEST COMBO</small></div></div>'
+   +'<div class="rank">CLEARANCE LEVEL: '+rank+'</div>'
+   +'<div class="lbl">ANSWER HISTORY</div><div class="panel scroll"><table><tr><th>#</th><th>FIREARM</th><th>YOUR ANSWER</th><th>CORRECT ANSWER</th><th>PTS</th></tr>'
+   +G.hist.map((h,i)=>'<tr><td>'+pad(i+1,2)+'</td><td>'+esc(h.n)+'</td><td class="'+(h.ok?'ok':'ng')+'">'+(h.ok?'✔ ':'✘ ')+esc(cn(h.pc))+' / '+stLabel(h.ps)+'</td><td>'+esc(cn(h.cc))+' / '+stLabel(h.cs)+'</td><td>'+h.pts+'</td></tr>').join('')+'</table></div>'
+   +'<div class="two"><button class="big" id="bAgain">PLAY AGAIN</button><button class="big alt" id="bMenu">MAIN MENU</button></div>';
+  $('#bAgain').onclick=()=>{Snd.play('ui');start(G.mode)};$('#bMenu').onclick=()=>{Snd.play('ui');renderStart();show('sStart')};show('sEnd')}
+
+/* ---- menus, settings, credits ---- */
+function renderStart(){G.phase='menu';$$('#modes button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===G.mode)));
+  $('#oSound').setAttribute('aria-pressed',DB.set.sound);$('#oRf').setAttribute('aria-pressed',DB.set.rf);$('#oSkip').setAttribute('aria-pressed',DB.set.skip);
+  $('#bSound').textContent=DB.set.sound?'♪ ON':'♪ OFF';$('#bSound').classList.toggle('off',!DB.set.sound);document.body.classList.toggle('rf',!!DB.set.rf);
+  $('#oRules').value=DB.set.rules;$('#ruleNote').innerHTML=RULES().note;
+  const row=r=>'<td>'+pad(r.score,4)+'</td><td>'+r.acc+'%</td><td>'+r.c+'/'+r.n+'</td><td>×'+r.combo+'</td><td>'+esc(r.date)+'</td>';
+  $('#records').innerHTML='<table><tr><th>BEST</th><th>SCORE</th><th>ACC</th><th>OK</th><th>COMBO</th><th>DATE</th></tr>'+['NORMAL','ENDLESS','TRAINING'].map(m=>'<tr><td>'+m+'</td>'+(DB.best[m]?row(DB.best[m]):'<td colspan="5">—</td>')+'</tr>').join('')
+    +'<tr><th>RECENT</th><th colspan="5"></th></tr>'+(DB.log.length?DB.log.slice(0,5).map(r=>'<tr><td>'+r.mode+'</td>'+row(r)+'</tr>').join(''):'<tr><td colspan="6">No games yet.</td></tr>')+'</table>'
+    +(DB.last?'<p class="note">Last game history is kept: <a href="#" id="aLast">view</a> · <a href="#" id="aWipe">erase all records</a></p>':'');
+  const al=$('#aLast');if(al){al.onclick=e=>{e.preventDefault();modal('<h3>LAST GAME — '+esc(DB.last.rec.mode)+' · '+esc(DB.last.rec.date)+'</h3><div class="scroll"><table><tr><th>#</th><th>FIREARM</th><th>YOUR ANSWER</th><th>CORRECT</th><th>PTS</th></tr>'+DB.last.hist.map((h,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(h.n)+'</td><td class="'+(h.ok?'ok':'ng')+'">'+esc((CATNAME[h.pc]||'')+' / '+h.ps)+'</td><td>'+esc((CATNAME[h.cc]||'any')+' / '+h.cs)+'</td><td>'+h.pts+'</td></tr>').join('')+'</table></div>')};
+    $('#aWipe').onclick=e=>{e.preventDefault();DB.best={};DB.log=[];DB.seen={};DB.last=null;save();renderStart()}}}
+function modal(html){$('#modalBody').innerHTML=html;$('#modal').hidden=false;$('#modal').scrollTop=0}
+function credits(){modal('<h3>LEGAL SOURCES — CHECKED '+VERIFIED+'</h3><ol class="refs">'+Object.keys(CITES).map(refLi).join('')+'</ol>'
+  +'<h3 style="margin-top:14px">IMAGE CREDITS (SPOILERS: NAMES THE GUNS)</h3><p class="note" style="margin:0 0 6px">All photographs are hot-linked from Wikimedia Commons under the licence shown, resized by Wikimedia and otherwise unmodified. Manufacturer press images were not used because their reuse terms could not be confirmed.</p><div class="scroll"><table><tr><th>QUESTION</th><th>FILE</th><th>AUTHOR</th><th>LICENCE</th></tr>'
+  +QUESTIONS.map(q=>{const m=IMAGES[q.id]||{};return'<tr><td>'+esc(q.n)+'</td><td><a href="'+esc(m.page)+'" target="_blank" rel="noopener">'+esc(m.file)+'</a></td><td>'+esc(m.author)+'</td><td>'+(m.licenseUrl?'<a href="'+esc(m.licenseUrl)+'" target="_blank" rel="noopener">'+esc(m.license)+'</a>':esc(m.license))+'</td></tr>'}).join('')+'</table></div>')}
+function init(){
+  $('#hScore').innerHTML='<i id="hSv" style="font-style:normal">SCORE: 0000</i>';
+  $('#gCats').innerHTML=CATS.map(c=>'<button data-c="'+c[0]+'" aria-pressed="false">'+c[1].toUpperCase()+'<small>'+c[2]+'</small></button>').join('');
+  $('#gStats').innerHTML='<button class="sL" data-s="LEGAL" aria-pressed="false">LEGAL<small>no NFA item</small></button><button class="sR" data-s="RESTRICTED" aria-pressed="false">RESTRICTED<small>NFA-regulated</small></button><button class="sP" data-s="PROHIBITED" aria-pressed="false">PROHIBITED<small>no civilian possession</small></button><button class="sI" data-s="INSUFFICIENT" aria-pressed="false">INSUFFICIENT INFORMATION — CANNOT DETERMINE</button>';
+  $('#oRules').innerHTML=Object.keys(RULESETS).map(k=>'<option value="'+k+'">'+esc(RULESETS[k].label)+'</option>').join('');
+  $('#gCats').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled){pick('cat',b.dataset.c);b.blur()}};
+  $('#gStats').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled){pick('st',b.dataset.s);b.blur()}};
+  $('#bAnswer').onclick=submit;$('#fxSkip').onclick=()=>FX.skip();
+  $('#modes').onclick=e=>{const b=e.target.closest('button');if(b){G.mode=b.dataset.m;Snd.play('ui');renderStart()}};
+  $('#bStart').onclick=()=>{Snd.ensure();Snd.play('ok');start(G.mode)};
+  const tog=k=>()=>{DB.set[k]=!DB.set[k];save();renderStart();Snd.play('ui')};
+  $('#oSound').onclick=$('#bSound').onclick=()=>{DB.set.sound=!DB.set.sound;if(!DB.set.sound)Snd.stopAll();save();renderStart();Snd.play('ui')};
+  $('#oRf').onclick=tog('rf');$('#oSkip').onclick=tog('skip');
+  $('#oRules').onchange=e=>{DB.set.rules=e.target.value;save();renderStart()};
+  $('#bCredits').onclick=credits;$('#bClose').onclick=()=>{$('#modal').hidden=true};$('#modal').onclick=e=>{if(e.target.id==='modal')$('#modal').hidden=true};
+  $('#bQuit').onclick=()=>{if(G.phase==='fx')return;Snd.play('ui');finish()};
+  document.addEventListener('keydown',e=>{const k=e.key,tag=(document.activeElement||{}).tagName;
+    if(!$('#fx').hidden){if(k==='Escape'||k==='Enter'||k===' '){e.preventDefault();FX.skip()}return}
+    if(!$('#modal').hidden){if(k==='Escape')$('#modal').hidden=true;return}
+    if($('#sGame').hidden||tag==='SELECT'||e.ctrlKey||e.metaKey||e.altKey)return;
+    if(G.phase==='ask'){const n=+k;if(n>=1&&n<=8)pick('cat',CATS[n-1][0]);else{const m={l:'LEGAL',r:'RESTRICTED',p:'PROHIBITED',i:'INSUFFICIENT'}[k.toLowerCase()];if(m)pick('st',m);else if(k==='Enter'&&tag!=='BUTTON')submit()}}
+    else if(G.phase==='reveal'&&k==='Enter'&&tag!=='BUTTON'&&tag!=='SUMMARY'&&tag!=='A')next()});
+  $('#foot').innerHTML='UNOFFICIAL PARODY · NOT AFFILIATED WITH OR ENDORSED BY THE BUREAU OF ALCOHOL, TOBACCO, FIREARMS AND EXPLOSIVES OR ANY GOVERNMENT · NOT LEGAL ADVICE. US federal law only, as checked on '+VERIFIED+'; state and local law can be stricter, and enforcement policy can change. Case-file data are quiz scenarios, not claims about the photographed object.'
+   +'<br>連邦法のみを対象としたクイズであり、法的助言ではありません。州法・地方条例はより厳しい場合があります。 · DATA SELF-TEST: '+SELFTEST.ok+' / '+SELFTEST.total+(SELFTEST.bad.length?' — FAILURES: '+esc(SELFTEST.bad.join(', ')):' PASS')+' · '+QUESTIONS.length+' QUESTIONS · '+Object.keys(RULESETS).length+' RULESETS';
+  renderStart()}
+init();
+
+</script>
+</body>
+</html>
